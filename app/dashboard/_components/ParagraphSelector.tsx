@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, ChevronUp, FileText } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 interface ParagraphData {
   id: string;
@@ -17,7 +17,7 @@ interface ChapterData {
 }
 
 interface ParagraphSelectorProps {
-  bookStructure: any; // Твій чистий виправлений JSON
+  bookStructure: any; // JSON-структура книги з вашої бази Supabase
   activeParagraph: any | null;
   setActiveParagraph: (p: any | null) => void;
   loadingParagraphs: boolean;
@@ -98,20 +98,29 @@ export default function ParagraphSelector({
             {isOpen && (
               <div className="p-3 bg-slate-50/50 border-t-2 border-dashed border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in slide-in-from-top-1 duration-200">
                 {paragraphs.map((p, pIndex) => {
+                  // Перевіряємо активність теми за її r2_path
                   const isParagraphActive =
                     activeParagraph?.r2_path === p.r2_path;
 
-                  // Створюємо чистий маркер для дитини з R2 імені файлу або локального лічильника
+                  // Безпечно витягуємо номер параграфа з імені файлу в R2 для орієнтації батьків
                   const fileMatch = p.r2_path?.match(/paragraph_(\d+)\./);
-                  const pageMark = fileMatch
-                    ? parseInt(fileMatch[1], 10)
-                    : pIndex + 1;
+                  const pageMark =
+                    fileMatch && fileMatch[1]
+                      ? parseInt(fileMatch[1], 10)
+                      : pIndex + 1;
 
                   return (
                     <button
                       key={p.id || `p-${chIndex}-${pIndex}`}
+                      type="button"
                       onClick={() =>
-                        setActiveParagraph({ ...p, raw_text: p.r2_path })
+                        // Записуємо r2_path в raw_text, щоб активувати useEffect завантаження на сторінці page.tsx
+                        setActiveParagraph({
+                          ...p,
+                          chapter_title: chapterTitle,
+                          paragraph_number: String(pageMark),
+                          raw_text: p.r2_path,
+                        })
                       }
                       className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer flex items-center gap-3 focus:outline-hidden active:scale-98 ${
                         isParagraphActive

@@ -1,4 +1,3 @@
-// 📂 Шлях до файлу: app/utils/supabase/upload-helpers/structure-builder.ts
 import { generateSourceKey } from "@/app/utils/r2/naming";
 import { uploadTextToR2 } from "@/app/utils/r2/r2-helpers";
 
@@ -27,36 +26,37 @@ export interface ChapterStructure {
 }
 
 /**
- * 🔥 ФУНКЦІЯ ДЛЯ СТРІМІНГУ ТА ФОРМУВАННЯ JSONB МАПИ В SUPABASE
+ * ⚡️ 1. СТРІМІНГ В CLOUDFLARE R2 ТА ЗАПИС В SUPABASE
+ * Надійно зберігає кожну сторінку під її реальним фізичним номером.
  */
 export async function processAndStreamBookStructure(
   rawBookStructure: ChapterStructure[],
   fileHash: string,
 ): Promise<any[]> {
-  let paragraphGlobalCounter = 1;
   const finalizedStructure = [];
 
   for (const chapter of rawBookStructure) {
     const finalizedParagraphs = [];
 
     for (const paragraph of chapter.paragraphs) {
+      // Використовуємо реальний номер сторінки книги від Лами для імені файлу в R2
+      const realPageNumber = parseInt(paragraph.id, 10);
+
       const paragraphR2Key = generateSourceKey({
         fileHash: fileHash,
-        paragraphNumber: paragraphGlobalCounter,
+        paragraphNumber: realPageNumber,
       });
 
       console.log(
-        `🚀 [R2-STREAM] Завантаження параграфа №${paragraphGlobalCounter} в R2...`,
+        `🚀 [R2-STREAM] Завантаження сторінки №${realPageNumber} в R2...`,
       );
       await uploadTextToR2(paragraphR2Key, paragraph.markdown_content);
 
       finalizedParagraphs.push({
-        id: paragraph.id,
-        title: paragraph.title || "Читати тему повністю",
+        id: crypto.randomUUID(),
+        title: paragraph.title,
         r2_path: paragraphR2Key,
       });
-
-      paragraphGlobalCounter++;
     }
 
     finalizedStructure.push({
@@ -70,182 +70,69 @@ export async function processAndStreamBookStructure(
 }
 
 /**
- * ⚡️ УНІВЕРСАЛЬНИЙ НІЖ: Будує ідеальну структуру книги для Букваря та Історії 11 класу
+ * ⚡️ 2. ЧИСТИЙ ПОСТОРІНКОВИЙ БУДІВНИК (БЕЗ ВГАДУВАННЯ ЗАГОЛОВКІВ)
+ * Бере кожну фізичну сторінку підручника і робить з неї окремий урок.
  */
 export function buildBookStructure(
   pageItems: LlamaPageItem[],
 ): ChapterStructure[] {
   if (!pageItems || pageItems.length === 0) return [];
 
-  // 1. Сортуємо фізичні сторінки підручника
+  // Сортуємо сторінки книги строго по порядку
   const sortedPages = [...pageItems].sort(
     (a, b) => a.page_number - b.page_number,
   );
 
-  // 2. Зшиваємо елементи всіх сторінок в один плоский ланцюжок (кордони сторінок зникають)
-  const allElements: LlamaElement[] = [];
-  sortedPages.forEach((page) => {
-    if (page.items && Array.isArray(page.items)) {
-      allElements.push(...page.items);
-    }
-  });
-
-  // 3. Динамічно визначаємо рівні заголовків автора
-  let minHeadingLevel = 7;
-  let maxHeadingLevel = 0;
-  let hasHeadings = false;
-
-  allElements.forEach((el) => {
-    if (el.type === "heading" && el.level) {
-      hasHeadings = true;
-      if (el.level < minHeadingLevel) minHeadingLevel = el.level;
-      if (el.level > maxHeadingLevel) maxHeadingLevel = el.level;
-    }
-  });
-
-  // Фоллбек, якщо в книзі взагалі немає тегів заголовків
-  if (!hasHeadings) {
-    const fallbackText = allElements
-      .map((el) => el.md || el.value || "")
-      .join("\n\n")
-      .trim();
-    return [
-      {
-        id: crypto.randomUUID(),
-        chapter: "Основний розділ підручника",
-        paragraphs: [
-          {
-            id: crypto.randomUUID(),
-            title: "Читати підручник повністю",
-            markdown_content: fallbackText,
-          },
-        ],
-      },
-    ];
-  }
-
-  const chapterLevel = minHeadingLevel;
-  const isSingleLevel = minHeadingLevel === maxHeadingLevel;
-
-  // 4. Нарізаємо елементи на логічні блоки від заголовка до заголовка
-  interface BlockSlice {
-    title: string;
-    level: number;
-    collectedTexts: string[];
-  }
-
-  const slices: BlockSlice[] = [];
-  let currentSlice: BlockSlice | null = null;
-
-  const appendToCurrentSlice = (text: string) => {
-    if (!text) return;
-    if (!currentSlice) {
-      currentSlice = {
-        title: "Передмова та вступ",
-        level: chapterLevel + 1,
-        collectedTexts: [],
-      };
-      slices.push(currentSlice);
-    }
-    currentSlice.collectedTexts.push(text);
-  };
-
-  allElements.forEach((el) => {
-    if (el.type === "heading" && el.level !== undefined) {
-      const headingPrefix = "#".repeat(el.level);
-      const cleanTitle = (el.value || el.md || "Без назви")
-        .replace(/^[#\s]+/, "")
-        .trim();
-
-      currentSlice = {
-        title: cleanTitle,
-        level: el.level,
-        collectedTexts: [`${headingPrefix} ${cleanTitle}`],
-      };
-      slices.push(currentSlice);
-    } else {
-      appendToCurrentSlice(el.md || el.value || "");
-    }
-  });
-
+  // Розбиваємо сторінки на логічні групи по 10 штук для акордеона
+  const PAGES_PER_GROUP = 10;
   const structure: ChapterStructure[] = [];
-  let activeChapter: ChapterStructure | null = null;
 
-  const createParagraphObj = (
-    title: string,
-    texts: string[],
-  ): ParagraphStructure => {
-    const cleanTitle = title.replace(/<\/?[^>]+(>|$)/g, "").trim();
-    return {
-      id: crypto.randomUUID(),
-      title: cleanTitle,
-      markdown_content: texts.join("\n\n").trim(),
-    };
-  };
+  sortedPages.forEach((page, index) => {
+    const groupIdx = Math.floor(index / PAGES_PER_GROUP);
 
-  // СЦЕНАРІЙ А: Системна книга з ієрархією (Історія 11 класу: ## Розділ -> ### Параграф)
-  if (!isSingleLevel) {
-    slices.forEach((slice) => {
-      if (slice.level === chapterLevel) {
-        activeChapter = {
-          id: crypto.randomUUID(),
-          chapter: slice.title.replace(/<\/?[^>]+(>|$)/g, "").trim(),
-          paragraphs: [],
-        };
-        structure.push(activeChapter);
+    if (!structure[groupIdx]) {
+      const startPage = sortedPages[groupIdx * PAGES_PER_GROUP].page_number;
+      const endPage =
+        sortedPages[
+          Math.min((groupIdx + 1) * PAGES_PER_GROUP - 1, sortedPages.length - 1)
+        ].page_number;
 
-        if (slice.collectedTexts.length > 1) {
-          activeChapter.paragraphs.push(
-            createParagraphObj("Ознайомлення з розділом", slice.collectedTexts),
-          );
-        }
-      } else {
-        if (!activeChapter) {
-          activeChapter = {
-            id: crypto.randomUUID(),
-            chapter: "Вступна частина підручника",
-            paragraphs: [],
-          };
-          structure.push(activeChapter);
-        }
-        activeChapter.paragraphs.push(
-          createParagraphObj(slice.title, slice.collectedTexts),
-        );
-      }
-    });
-  }
-  // СЦЕНАРІЙ Б: Лінійний підручник (Буквар 1 класу: Тільки один рівень заголовків)
-  else {
-    const ITEMS_PER_GROUP = 5;
-    slices.forEach((slice, idx) => {
-      if (idx % ITEMS_PER_GROUP === 0) {
-        let cleanChapterTitle = slice.title
+      structure[groupIdx] = {
+        id: crypto.randomUUID(),
+        chapter: `📖 Сторінки ${startPage} — ${endPage}`,
+        paragraphs: [],
+      };
+    }
+
+    // Зшиваємо абсолютно весь контент поточної сторінки в один єдиний Markdown-текст
+    const pageMarkdown =
+      page.items && Array.isArray(page.items)
+        ? page.items
+            .map((el) => el.md || el.value || "")
+            .join("\n\n")
+            .trim()
+        : "";
+
+    // Назва уроку на кнопці — це перший рядок тексту або заголовок на цій сторінці
+    const firstHeading = page.items?.find(
+      (el) => el.type === "heading" || el.type === "text",
+    );
+    const cleanTitle = firstHeading
+      ? (firstHeading.value || firstHeading.md || "")
           .replace(/<\/?[^>]+(>|$)/g, "")
-          .trim();
-        if (
-          cleanChapterTitle.length <= 4 &&
-          cleanChapterTitle.includes(cleanChapterTitle.toLowerCase())
-        ) {
-          cleanChapterTitle = `Вивчаємо літеру: ${cleanChapterTitle}`;
-        } else {
-          cleanChapterTitle = `Блок: ${cleanChapterTitle}`;
-        }
+          .replace(/^[#\s]+/, "")
+          .trim()
+      : "Читати сторінку повністю";
 
-        activeChapter = {
-          id: crypto.randomUUID(),
-          chapter: cleanChapterTitle,
-          paragraphs: [],
-        };
-        structure.push(activeChapter);
-      }
-
-      if (activeChapter) {
-        activeChapter.paragraphs.push(
-          createParagraphObj(slice.title, slice.collectedTexts),
-        );
-      }
-    });
-  }
+    if (pageMarkdown.length > 0) {
+      structure[groupIdx].paragraphs.push({
+        id: String(page.page_number), // Записуємо чесний номер сторінки в id, щоб передати в R2
+        title:
+          cleanTitle.length > 45 ? cleanTitle.slice(0, 45) + "..." : cleanTitle,
+        markdown_content: pageMarkdown,
+      });
+    }
+  });
 
   return structure.filter((ch) => ch.paragraphs.length > 0);
 }

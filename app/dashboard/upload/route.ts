@@ -1,5 +1,6 @@
 // 📂 Шлях до файлу: app/dashboard/upload/route.ts
 // ==================== ЧАСТИНА 1 ====================
+// ВИДАЛІТЬ ЦЕЙ РЯДОК:
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
@@ -145,6 +146,7 @@ export async function POST(request: NextRequest) {
           );
           const fullResponse = await getLlamaParsingResult(jobId, [
             "markdown",
+            "markdown_full",
             "images_content_metadata",
             "items",
           ]);
@@ -164,81 +166,94 @@ export async function POST(request: NextRequest) {
             throw new Error("Спарсений текст від Llama Cloud порожній.");
           }
 
-          // Завантажуємо повну розмітку в R2 як бекап оригіналу документу
-          await uploadTextToR2(getBookRawMarkdownKey(fileHash), fullMarkdown);
-
-          // 🟢 ОЦЕЙ РЯДОК РОБИТЬ МІСТ ДО УНІВЕРСАЛЬНОГО ПАРСЕРА:
-          // Ми витягуємо чистий масив сторінок із об'єкта items.pages, який прислала Лама
-          const rawStructure = buildBookStructure(
-            fullJobData.items?.pages || [],
-          );
-
-          // Стрімимо готові параграфи в сховище R2 та отримуємо мапу
-          const bookStructureJsonb = await processAndStreamBookStructure(
-            rawStructure,
-            fileHash,
-          );
-          // ============================================================================
-
-          // =========================================================================
-
-          // ==================== ЧАСТИНА 2 ====================
-          // 6. Контрольоване пакетне завантаження картинок (Батчі по 15 штук)
-          const imagesMetadata = fullJobData.images_content_metadata;
-          if (
-            imagesMetadata &&
-            Array.isArray(imagesMetadata.images) &&
-            imagesMetadata.images.length > 0
-          ) {
-            const BATCH_SIZE = 15;
-            const images = imagesMetadata.images;
-            console.log(
-              `📸 [BACKGROUND PROCESS] Виявлено медіафайлів: ${images.length}. Запуск пула завантаження...`,
-            );
-
-            for (let i = 0; i < images.length; i += BATCH_SIZE) {
-              const batch = images.slice(i, i + BATCH_SIZE);
-              console.log(
-                `⏳ [BACKGROUND R2-MEDIA] Пакет медіа: з ${i} по ${Math.min(i + BATCH_SIZE, images.length)} з ${images.length}...`,
-              );
-
-              await Promise.all(
-                batch.map(async (imgObj: any) => {
-                  const imageName = imgObj.filename;
-                  const presignedUrl = imgObj.presigned_url;
-                  try {
-                    if (!presignedUrl || !imageName) return;
-
-                    const imageResponse = await fetch(presignedUrl);
-                    if (!imageResponse.ok) return;
-
-                    const buffer = Buffer.from(
-                      await imageResponse.arrayBuffer(),
-                    );
-                    await uploadBufferToR2(
-                      `books/content/${fileHash}/images/${imageName}`,
-                      buffer,
-                      imgObj.content_type || "image/jpeg",
-                    );
-                  } catch (err) {
-                    // Пропускаємо дрібні мережеві помилки поодиноких картинок
-                  }
-                }),
-              );
-            }
-            console.log(
-              "🎉 [BACKGROUND PROCESS SUCCESS] Усі медіафайли успішно збережено в R2!",
+          // 🟢 ВИКЛИКАЄМО НАШ ТИМЧАСОВИЙ ДЕБАГЕР:
+          // Передаємо масив сторінок з об'єкта items.pages, який прислала Лама
+          console.log("🔍 запуск дебагера змісту...");
+          try {
+            // Викликаємо функцію, яку ми поклали в кінець цього ж файлу
+            debugFindAndLogContents(fullJobData.items?.pages || []);
+          } catch (debugErr: any) {
+            console.error(
+              "❌ Помилка роботи дебагера змісту:",
+              debugErr.message,
             );
           }
 
-          // 7. Оновлюємо JSON-мапу в таблицю public.books (Це тригерне підписку на фронті)
-          console.log(
-            "📝 [BACKGROUND PROCESS] Фіналізація: оновлюємо book_structure в public.books...",
-          );
-          await supabaseAdmin
-            .from("books")
-            .update({ book_structure: bookStructureJsonb })
-            .eq("file_hash", fileHash);
+          // // Завантажуємо повну розмітку в R2 як бекап оригіналу документу
+          // await uploadTextToR2(getBookRawMarkdownKey(fileHash), fullMarkdown);
+
+          // // 🟢 ОЦЕЙ РЯДОК РОБИТЬ МІСТ ДО УНІВЕРСАЛЬНОГО ПАРСЕРА:
+          // // Ми витягуємо чистий масив сторінок із об'єкта items.pages, який прислала Лама
+          // const rawStructure = buildBookStructure(
+          //   fullJobData.items?.pages || [],
+          // );
+
+          // // Стрімимо готові параграфи в сховище R2 та отримуємо мапу
+          // const bookStructureJsonb = await processAndStreamBookStructure(
+          //   rawStructure,
+          //   fileHash,
+          // );
+          // // ============================================================================
+
+          // // =========================================================================
+
+          // // ==================== ЧАСТИНА 2 ====================
+          // // 6. Контрольоване пакетне завантаження картинок (Батчі по 15 штук)
+          // const imagesMetadata = fullJobData.images_content_metadata;
+          // if (
+          //   imagesMetadata &&
+          //   Array.isArray(imagesMetadata.images) &&
+          //   imagesMetadata.images.length > 0
+          // ) {
+          //   const BATCH_SIZE = 15;
+          //   const images = imagesMetadata.images;
+          //   console.log(
+          //     `📸 [BACKGROUND PROCESS] Виявлено медіафайлів: ${images.length}. Запуск пула завантаження...`,
+          //   );
+
+          //   for (let i = 0; i < images.length; i += BATCH_SIZE) {
+          //     const batch = images.slice(i, i + BATCH_SIZE);
+          //     console.log(
+          //       `⏳ [BACKGROUND R2-MEDIA] Пакет медіа: з ${i} по ${Math.min(i + BATCH_SIZE, images.length)} з ${images.length}...`,
+          //     );
+
+          //     await Promise.all(
+          //       batch.map(async (imgObj: any) => {
+          //         const imageName = imgObj.filename;
+          //         const presignedUrl = imgObj.presigned_url;
+          //         try {
+          //           if (!presignedUrl || !imageName) return;
+
+          //           const imageResponse = await fetch(presignedUrl);
+          //           if (!imageResponse.ok) return;
+
+          //           const buffer = Buffer.from(
+          //             await imageResponse.arrayBuffer(),
+          //           );
+          //           await uploadBufferToR2(
+          //             `books/content/${fileHash}/images/${imageName}`,
+          //             buffer,
+          //             imgObj.content_type || "image/jpeg",
+          //           );
+          //         } catch (err) {
+          //           // Пропускаємо дрібні мережеві помилки поодиноких картинок
+          //         }
+          //       }),
+          //     );
+          //   }
+          //   console.log(
+          //     "🎉 [BACKGROUND PROCESS SUCCESS] Усі медіафайли успішно збережено в R2!",
+          //   );
+          // }
+
+          // // 7. Оновлюємо JSON-мапу в таблицю public.books (Це тригерне підписку на фронті)
+          // console.log(
+          //   "📝 [BACKGROUND PROCESS] Фіналізація: оновлюємо book_structure в public.books...",
+          // );
+          // await supabaseAdmin
+          //   .from("books")
+          //   .update({ book_structure: bookStructureJsonb })
+          //   .eq("file_hash", fileHash);
 
           console.log(
             `🎉 [BACKGROUND PROCESS SUCCESS] Підручник ${fileHash} успішно та повністю зібрано!`,
@@ -341,4 +356,74 @@ export async function POST(request: NextRequest) {
       { status: isValidationError ? 422 : 500 },
     );
   }
+}
+
+// =========================================================
+// 🛠️ ОСТАТОЧНИЙ КОД ДЕБАГЕРА ДЛЯ САМОГО КІНЦЯ ФАЙЛУ ROUTE.TS
+// =========================================================
+
+interface LlamaElementLocal {
+  type: string;
+  level?: number;
+  md?: string;
+  value?: string;
+}
+
+interface LlamaPageItemLocal {
+  page_number: number;
+  items: LlamaElementLocal[];
+}
+
+export function debugFindAndLogContents(pageItems: any[]): void {
+  if (!pageItems || pageItems.length === 0) {
+    console.log(
+      "🚨 [DEBUG CONTENTS] Масив сторінок порожній або відсутній об'єкт items.",
+    );
+    return;
+  }
+
+  // Сортуємо сторінки строго по порядку
+  const sortedPages = [...pageItems].sort(
+    (a, b) => a.page_number - b.page_number,
+  );
+  const contentKeywords = ["зміст", "оглавление", "содержание", "contents"];
+
+  console.log(
+    `\n================= 🚀 СТАРТ ДЕБАГУ ЗМІСТУ (Всього сторінок: ${sortedPages.length}) =================`,
+  );
+
+  let foundAny = false;
+
+  sortedPages.forEach((page: any) => {
+    // Безпечно зшиваємо текст сторінки, використовуючи any для уникнення помилок типізації
+    const pageText =
+      page.items?.map((el: any) => el.value || el.md || "").join(" ") || "";
+    const lowerText = pageText.toLowerCase();
+
+    // Якщо знайшли слово "Зміст" чи аналог:
+    if (contentKeywords.some((keyword) => lowerText.includes(keyword))) {
+      foundAny = true;
+      const pageMarkdown =
+        page.items?.map((el: any) => el.md || el.value || "").join("\n") || "";
+
+      console.log(
+        `\n📄 [ЗМІСТ ЗНАЙДЕНО] Фізична сторінка файлу: №${page.page_number}`,
+      );
+      console.log(
+        `--------------------------------------------------------------------------------`,
+      );
+      console.log(pageMarkdown);
+      console.log(
+        `--------------------------------------------------------------------------------\n`,
+      );
+    }
+  });
+
+  if (!foundAny) {
+    console.log(
+      "❌ [DEBUG CONTENTS] Жодної сторінки зі словом 'Зміст' не виявлено.",
+    );
+  }
+
+  console.log("================= 🏁 КІНЕЦЬ ДЕБАГУ ЗМІСТУ =================\n");
 }
