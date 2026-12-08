@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerConnection } from "@/app/utils/supabase/server";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const supabase = await createServerConnection();
   const {
     data: { user },
@@ -45,10 +45,9 @@ export async function middleware(request: NextRequest) {
   }
 
   // Сценарій Б: Онбординг пройдено успішно (роль є в базі)
-  // Не пускаємо назад на лендинг або анкету онбордингу
-  if (currentPath === "/" //|| currentPath === "/onboarding"
-  )
-  {
+  // Не пускаємо назад на лендинг або анкету онбордингу: онбординг — лише
+  // перший старт. Дітей додають з дашборду, роль змінюють у /profile.
+  if (currentPath === "/" || currentPath === "/onboarding") {
     url.pathname = "/dashboard";
     return NextResponse.redirect(url); // Тільки на твій готовий Дашборд
   }

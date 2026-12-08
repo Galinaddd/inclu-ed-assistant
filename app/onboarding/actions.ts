@@ -11,6 +11,7 @@ interface OnboardingData {
   childAge: number | null;
   schoolClass: number;
   programId: string | null;
+  isOwnChild?: boolean; // «рідна дитина» — має сенс лише для вчителя
 }
 
 export async function submitOnboardingAction(data: OnboardingData) {
@@ -24,13 +25,12 @@ export async function submitOnboardingAction(data: OnboardingData) {
       };
     }
 
-    // 1. Оновлюємо роль користувача в таблиці profiles
+    // 1. Оновлюємо роль користувача в таблиці profiles.
+    // Кредити тут НЕ чіпаємо: стартові 5 нараховує тригер handle_new_user
+    // у Supabase при реєстрації, а поповнення буде в розділі оплат.
     const { error: profileError } = await supabase
       .from("profiles")
-      .update({
-        role: data.role,
-        ai_credits_left: 5,
-      })
+      .update({ role: data.role })
       .eq("id", data.userId);
 
     if (profileError) throw profileError;
@@ -46,19 +46,10 @@ export async function submitOnboardingAction(data: OnboardingData) {
         child_age: data.childAge,
         school_class: data.schoolClass,
         program_id: data.programId,
+        is_own_child: data.role === "teacher" ? !!data.isOwnChild : false,
       });
 
     if (childError) throw childError;
-
-    // 3. Створюємо запис у журналі credit_transactions_log
-    await supabase.from("credit_transactions_log").insert({
-      user_id: data.userId,
-      amount: 5,
-      balance_after: 5,
-      reason: "INITIAL_BONUS",
-      description:
-        "Нарахування 5 безкоштовних кредитів за успішне налаштування профілю",
-    });
 
     return { success: true };
   } catch (err: any) {

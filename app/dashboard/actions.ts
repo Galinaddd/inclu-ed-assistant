@@ -146,52 +146,56 @@ export async function adaptMaterialAction(params: AdaptTextParams) {
       throw new Error("Вхідний текст параграфа порожній.");
     }
 
-    const aiResult = (await runTextAdaptationPipeline({
+    const aiResult = await runTextAdaptationPipeline({
       text: realOriginalText,
       userId: params.userId,
       userRole: params.userRole,
       subjectName: params.subjectName,
       contentType: params.contentType,
       clientChildData: params.clientChildData,
-    })) as any;
+    });
+    const aiText = aiResult.aiText;
 
-    const adaptedR2Key = `adapted-materials/${params.clientChildData.id}/${Date.now()}-${params.contentType}.md`;
-    await uploadTextToR2(
-      adaptedR2Key,
-      aiResult.adaptedMarkdown || aiResult.text || "",
-    );
+    // Збереження в R2 та журнал — не критичні: якщо вони впадуть,
+    // користувач однаково має побачити вже згенеровану (і оплачену) відповідь
+    let logRecord = null;
+    try {
+      const adaptedR2Key = `adapted-materials/${params.clientChildData.id}/${Date.now()}-${params.contentType}.md`;
+      await uploadTextToR2(adaptedR2Key, aiText);
 
-    const { data: logRecord, error: dbErr } = await supabase
-      .from("adaptation_logs")
-      .insert({
-        child_id: params.clientChildData.id,
-        user_id: params.userId,
-        subject_name: params.subjectName,
-        content_type: params.contentType,
-        original_text_pointer: params.text.startsWith("sources/")
-          ? params.text
-          : null,
-        adapted_text_pointer: adaptedR2Key,
-        tokens_used: aiResult.metadata?.tokensUsed || 0,
-        adaptation_strategy_applied:
-          aiResult.metadata?.strategyApplied || "default",
-      })
-      .select()
-      .single();
+      const { data, error: dbErr } = await supabase
+        .from("adaptation_logs")
+        .insert({
+          child_id: params.clientChildData.id,
+          user_id: params.userId,
+          subject_name: params.subjectName,
+          content_type: params.contentType,
+          original_text_pointer: params.text.startsWith("sources/")
+            ? params.text
+            : null,
+          adapted_text_pointer: adaptedR2Key,
+          tokens_used: 0,
+          adaptation_strategy_applied: "default",
+        })
+        .select()
+        .single();
 
-    if (dbErr) throw dbErr;
+      if (dbErr) throw dbErr;
+      logRecord = data;
+    } catch (saveError: any) {
+      console.error(
+        "⚠️ Відповідь ШІ отримано, але не збережено в історію:",
+        saveError.message,
+      );
+    }
 
-    return {
-      success: true,
-      adaptedMarkdown: aiResult.adaptedMarkdown || aiResult.text || "",
-      data: logRecord,
-    };
+    return { success: true, aiText, data: logRecord };
   } catch (error: any) {
     console.error("❌ КРИТИЧНИЙ ЗБІЙ ШІ-АДАПТАЦІЇ В ЕКШЕНІ:", error.message);
     return {
       success: false,
       error: error.message,
-      adaptedMarkdown: "",
+      aiText: "",
       data: null,
     };
   }

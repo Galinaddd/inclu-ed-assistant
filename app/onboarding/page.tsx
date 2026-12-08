@@ -1,20 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClientConnection } from "../utils/supabase/client";
 
 import RoleForm from "./_components/RoleForm";
 import ChildForm from "./_components/ChildForm";
 import { submitOnboardingAction } from "./actions";
-
-interface ReferenceItem {
-  code?: string;
-  id?: string; // Для програм
-  level_number?: number;
-  title: string;
-  description: string;
-}
+import { useReferenceLists } from "./_hooks/useReferenceLists";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -22,16 +15,17 @@ export default function OnboardingPage() {
 
   // Керування кроками/формами
   const [step, setStep] = useState<1 | 2>(1);
-  const [loadingRefs, setLoadingRefs] = useState(true);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Списки довідників
-  const [diagnosesList, setDiagnosesList] = useState<ReferenceItem[]>([]);
-  const [supportLevelsList, setSupportLevelsList] = useState<ReferenceItem[]>(
-    [],
-  );
-  const [programsList, setProgramsList] = useState<ReferenceItem[]>([]);
+  // Списки довідників МОН
+  const {
+    diagnosesList,
+    supportLevelsList,
+    programsList,
+    loadingRefs,
+    refsError,
+  } = useReferenceLists();
 
   // Головний стейт ролі
   const [role, setRole] = useState<"teacher" | "parent" | null>(null);
@@ -42,56 +36,6 @@ export default function OnboardingPage() {
   const [programId, setProgramId] = useState<string | null>(null);
   const [childAge, setChildAge] = useState<string>("");
   const [schoolClass, setSchoolClass] = useState<string>("1");
-
-  useEffect(() => {
-    const fetchReferences = async () => {
-      try {
-        const { data: diagData, error: diagErr } = await supabase.from(
-          "ref_diagnoses",
-        ).select(`
-          code, 
-          title, 
-          description,
-          group_id,
-          ref_diagnosis_groups (
-            id,
-            title,
-            sort_order
-          )
-        `);
-
-        const { data: supportData, error: supportErr } = await supabase
-          .from("ref_support_levels")
-          .select("level_number, title, description");
-
-        const { data: programData, error: programErr } = await supabase
-          .from("educational_programs")
-          .select("id, program_name, description");
-
-        if (diagErr) console.error("Помилка діагнозів:", diagErr);
-        if (supportErr) console.error("Помилка рівнів:", supportErr);
-        if (programErr) console.error("Помилка програм:", programErr);
-
-        if (diagData) setDiagnosesList(diagData as any);
-        if (supportData) setSupportLevelsList(supportData as any);
-
-        if (programData) {
-          const formattedPrograms = programData.map((p) => ({
-            id: p.id,
-            title: p.program_name,
-            description: p.description,
-          }));
-          setProgramsList(formattedPrograms);
-        }
-      } catch (err) {
-        console.error("Глобальна помилка завантаження довідників МОН:", err);
-        setErrorMessage("Не вдалося завантажити системні довідники з бази.");
-      } finally {
-        setLoadingRefs(false);
-      }
-    };
-    fetchReferences();
-  }, [supabase]);
 
   const handleRoleComplete = (chosenRole: "teacher" | "parent") => {
     setRole(chosenRole);
@@ -106,6 +50,7 @@ export default function OnboardingPage() {
     childAge: number | null;
     schoolClass: number;
     programId: string | null;
+    isOwnChild: boolean;
   }) => {
     setSubmitLoading(true);
     setErrorMessage(null);
@@ -130,6 +75,7 @@ export default function OnboardingPage() {
         childAge: childData.childAge,
         schoolClass: childData.schoolClass,
         programId: childData.programId,
+        isOwnChild: childData.isOwnChild,
       });
 
       if (response.success) {
@@ -152,12 +98,12 @@ export default function OnboardingPage() {
     >
       <h1 className="sr-only">IncluEdAssistant.ai — Налаштування</h1>
 
-      {errorMessage && (
+      {(errorMessage || refsError) && (
         <div
           className="w-full max-w-xl mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-bold text-left animate-in fade-in"
           role="alert"
         >
-          ⚠️ {errorMessage}
+          ⚠️ {errorMessage || refsError}
         </div>
       )}
 

@@ -5,9 +5,20 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { childFormSchema } from "./schema";
 import { Button } from "@/components/ui/button";
+import ChildFormHeader, { type ChildFormVariant } from "./ChildFormHeader";
+import OwnChildCheckbox from "./OwnChildCheckbox";
+
+// Підпис головної кнопки для кожного режиму форми
+const SUBMIT_LABELS: Record<ChildFormVariant, string> = {
+  onboarding: "🚀 ЗАПУСТИТИ КАБІНЕТ",
+  create: "➕ Додати дитину",
+  edit: "💾 Зберегти зміни",
+};
 
 interface ChildFormProps {
   role: "teacher" | "parent";
+  // onboarding — крок 2 онбордингу; create/edit — вікна «+ Додати» і «✏️» на дашборді
+  variant?: ChildFormVariant;
   diagnosesList: any[];
   supportLevelsList: any[];
   programsList: any[];
@@ -16,6 +27,8 @@ interface ChildFormProps {
   onBack: () => void;
   onComplete: (data: any) => void;
   initialValues: {
+    childName?: string;
+    isOwnChild?: boolean;
     childProfile: string | null;
     supportLevel: number | null;
     childAge: string;
@@ -27,6 +40,7 @@ interface ChildFormProps {
 
 export default function ChildForm({
   role,
+  variant = "onboarding",
   diagnosesList,
   supportLevelsList,
   programsList,
@@ -46,7 +60,8 @@ export default function ChildForm({
   } = useForm<any>({
     resolver: zodResolver(childFormSchema),
     defaultValues: {
-      childName: "", // Початкове порожнє поле для імені
+      childName: initialValues.childName || "", // Порожнє в онбордингу, заповнене в редагуванні
+      isOwnChild: initialValues.isOwnChild ?? false,
       childAge: initialValues.childAge || "7",
       schoolClass: initialValues.schoolClass || "1",
       childProfile: initialValues.childProfile || "",
@@ -69,6 +84,8 @@ export default function ChildForm({
       childAge: data.childAge,
       schoolClass: data.schoolClass,
       programId: data.programId || null,
+      // Позначка має сенс лише для вчителя; у батьків завжди false
+      isOwnChild: role === "teacher" ? !!data.isOwnChild : false,
     });
   };
 
@@ -99,19 +116,7 @@ export default function ChildForm({
       onSubmit={handleSubmit(onSubmit)}
       className="w-full max-w-xl bg-white border-2 border-slate-200 p-5 md:p-8 rounded-3xl shadow-sm space-y-6 text-left animate-in fade-in zoom-in-95 duration-200"
     >
-      <div className="w-full flex gap-3" aria-hidden="true">
-        <div className="h-2 flex-1 bg-emerald-700 rounded-full" />
-        <div className="h-2 flex-1 bg-emerald-700 rounded-full animate-pulse" />
-      </div>
-
-      <div className="text-center space-y-1">
-        <span className="text-[10px] font-black uppercase tracking-widest text-emerald-800 bg-emerald-50 px-3 py-1 rounded-md inline-block">
-          Крок 2. Особливості учня
-        </span>
-        <h2 className="text-xl font-black text-slate-900">
-          Налаштування профілю навчання
-        </h2>
-      </div>
+      <ChildFormHeader variant={variant} />
 
       {loadingRefs ? (
         <div
@@ -296,6 +301,13 @@ export default function ChildForm({
             )}
           </div>
 
+          {role === "teacher" && (
+            <OwnChildCheckbox
+              registration={register("isOwnChild")}
+              disabled={submitLoading}
+            />
+          )}
+
           {/* Нижні кнопки контроллери */}
           <div className="flex gap-4 pt-4 border-t border-slate-100">
             <Button
@@ -305,7 +317,7 @@ export default function ChildForm({
               onClick={onBack}
               className="py-2.5 px-5 bg-white border-2 border-slate-200 hover:bg-slate-50 text-xs font-bold rounded-xl transition"
             >
-              Назад
+              {variant === "onboarding" ? "Назад" : "Скасувати"}
             </Button>
 
             <Button
@@ -313,7 +325,7 @@ export default function ChildForm({
               disabled={submitLoading}
               className="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black rounded-xl border-b-4 border-emerald-900 active:border-b-0 transition flex items-center justify-center gap-2 cursor-pointer"
             >
-              {submitLoading ? "Зберігаємо дані..." : "🚀 ЗАПУСТИТИ КАБІНЕТ"}
+              {submitLoading ? "Зберігаємо дані..." : SUBMIT_LABELS[variant]}
             </Button>
           </div>
         </div>

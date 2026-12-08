@@ -63,16 +63,6 @@ export default function UserMenu({ userLetter, userEmail }: UserMenuProps) {
 
               <button
                 onClick={() => {
-                  router.push("/onboarding");
-                  setShowUserMenu(false);
-                }}
-                className="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
-              >
-                ⚙️ Змінити роль (Онбординг)
-              </button>
-
-              <button
-                onClick={() => {
                   router.push("/dashboard/documents");
                   setShowUserMenu(false);
                 }}
