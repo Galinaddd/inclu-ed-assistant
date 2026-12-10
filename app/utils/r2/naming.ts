@@ -4,7 +4,7 @@
 //
 // books/    — спільна бібліотека, зберігається ЗАВЖДИ:
 //   books/source-pdf/{hash}.pdf                                   — ціла книга
-//   books/content/{hash}/lessons/p047-050.pdf                     — шматок уроку
+//   books/content/{hash}/pages/p047-050.pdf                       — шматок (пункт змісту)
 //   books/content/{hash}/adapted/p047-050_level_3_{діагноз}_teacher.txt — кеш адаптації
 // personal/ — приватне:
 //   personal/images/{userId}/{childId}/{uuid}.png   — фото, видаляється одразу після ШІ
@@ -43,12 +43,12 @@ export function getBookSourcePdfKey(fileHash: string): string {
   return `books/source-pdf/${fileHash}.pdf`;
 }
 
-export function getLessonPdfKey(fileHash: string, range: PdfPageRange): string {
-  return `books/content/${fileHash}/lessons/${pageRangeLabel(range)}.pdf`;
+export function getPagesPdfKey(fileHash: string, range: PdfPageRange): string {
+  return `books/content/${fileHash}/pages/${pageRangeLabel(range)}.pdf`;
 }
 
 // Ключ кешу: однакова книга + сторінки + діагноз + рівень + формат = та сама адаптація
-export function getAdaptedLessonKey(params: {
+export function getAdaptedPagesKey(params: {
   fileHash: string;
   range: PdfPageRange;
   supportLevel: number;
