@@ -48,8 +48,8 @@ export default async function DashboardPage({
     <DashboardNavigationProvider
       current={{ childId: activeChild?.id ?? null, subjectId, bookId }}
     >
-      <div className="bg-background font-sans text-foreground flex flex-col justify-between min-h-[calc(100vh-88px)]">
-        <main className="max-w-6xl mx-auto px-4 md:px-6 py-4 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
+      <div className="bg-background font-sans text-foreground">
+        <main className="max-w-6xl mx-auto px-4 md:px-6 py-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
           <ChildrenPanel
             childrenList={children}
             activeChildId={activeChild?.id ?? null}

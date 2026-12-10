@@ -18,8 +18,10 @@ export default function UserMenu({ userLetter, userEmail }: UserMenuProps) {
       await handleSignOutClick(); // 🌟 Викликаємо наш чистий метод
       setShowUserMenu(false);
 
-      // Жорсткий резистентний вихід на корінь сайту, щоб Next.js напевно збив клієнтський кеш роутера
-      window.location.href = "/";
+      // Переходимо на головну й оновлюємо серверні дані (шапка, футер),
+      // щоб після виходу ніде не лишилось даних попереднього користувача
+      router.replace("/");
+      router.refresh();
     } catch (error) {
       console.error("Помилка виходу:", error);
     }

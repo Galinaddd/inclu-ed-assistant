@@ -29,8 +29,8 @@ export default function AuthZone() {
 
       // Після успішного входу поштою робимо refresh, щоб мідлвара відразу перехопила сесію
       router.refresh();
-    } catch (error: any) {
-      alert("Помилка авторизації: " + error.message);
+    } catch (error) {
+      alert("Помилка авторизації: " + (error as Error).message);
     } finally {
       setLoading(false);
     }

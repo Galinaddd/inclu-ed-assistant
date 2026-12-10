@@ -28,8 +28,10 @@ export const handleGoogleAuthClick = async (e: React.SyntheticEvent) => {
   e.preventDefault();
   try {
     await signInWithGoogle();
-  } catch (error: any) {
-    alert("Не вдалося запустити вхід через Google: " + error.message);
+  } catch (error) {
+    alert(
+      "Не вдалося запустити вхід через Google: " + (error as Error).message,
+    );
   }
 };
 

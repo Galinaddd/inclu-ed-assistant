@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerConnection } from "@/app/utils/supabase/server";
 
+// Сторінки, які бачать усі без входу (юридичні документи)
+const PUBLIC_PAGES = ["/privacy"];
+
 export async function proxy(request: NextRequest) {
   const supabase = await createServerConnection();
   const {
@@ -11,7 +14,8 @@ export async function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
 
   // 1. Пропускаємо системні маршрути авторизації Next/Supabase
-  if (currentPath.startsWith("/auth")) {
+  //    і публічні сторінки, доступні всім (гостям, новим і старим користувачам)
+  if (currentPath.startsWith("/auth") || PUBLIC_PAGES.includes(currentPath)) {
     return NextResponse.next();
   }
 

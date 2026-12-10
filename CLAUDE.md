@@ -49,6 +49,8 @@ IncluEdAssistant.ai — веб-додаток (Mobile-First, Neurodiversity-frie
 • public.generated_materials: повний архів генерацій зі зліпком параметрів дитини (target_diagnosis, target_support_level, target_school_class, target_child_age, content_markdown тощо).
 • public.history_adaptations: швидка історія з посиланням на R2 (user_id, child_id, book_id, paragraph_number [номер сторінки], title, r2_path).
 • public.billing_plans, public.payment_history, public.credit_transactions_log.
+• Зворотний зв'язок:
+• public.feedback: id (uuid), user_id (→ auth.users, on delete set null), user_email, user_role, message (5–2000 символів), created_at. RLS: користувач може лише додати свій відгук (user_id = auth.uid()), читати — ніхто через сайт; відгуки читаємо в Supabase → Table Editor. SQL: supabase/feedback.sql (⚠️ запустити вручну в SQL Editor).
 
 5. Логіка Зберігання Файлів (Cloudflare R2)
 
@@ -58,6 +60,7 @@ IncluEdAssistant.ai — веб-додаток (Mobile-First, Neurodiversity-frie
 • Приватні фото та адаптації (personal/):
 • Завантажені фото зошитів миттєво видаляються з R2 одразу після розпізнавання через OpenAI Vision.
 • Готові персональні адаптації зберігаються 30 днів (автовидалення через R2 Lifecycle Rule та pg_cron у Supabase).
+• ⚠️ Обидва правила вище поки НЕ реалізовані в коді (немає видалення фото, немає автовидалення), але вже обіцяні в /privacy (п. 6.1 в, г). Зробити до публічного запуску.
 
 6. Покроковий План Робіт до Релізу (Йдемо від простого до складного)
 
@@ -75,7 +78,17 @@ IncluEdAssistant.ai — веб-додаток (Mobile-First, Neurodiversity-frie
 • ✅ «+ Додати» на дашборді відкриває вікно ChildFormModal з тією ж формою ChildForm, що в онбордингу (порожня; без вибору ролі). Нова дитина одразу стає обраною. ChildForm має 3 режими: onboarding / create / edit.
 • ✅ Онбординг — лише перший старт: proxy.ts перенаправляє на /dashboard тих, у кого вже є роль.
 • ✅ Сторінка /profile («👤 Мій профіль»): ім'я, email, кредити, зміна ролі з вікном-підтвердженням (changeRoleAction у app/profile/actions.ts; діти, кредити й історія не змінюються).
+• ✅ Шапка й футер — в app/layout.tsx на всіх сторінках, «у парі»: спільний суцільний фон і лінія з палітри (globals.css: --color-chrome, --color-chrome-line → класи bg-chrome, border-chrome-line). Футер притиснутий донизу (body flex-col + обгортка flex-1); сторінки самі не розтягуються на весь екран (min-h прибрано з дашборду).
+• ✅ Футер (app/components/Footer.tsx, FooterInfo.tsx, FooterContacts.tsx, FeedbackForm.tsx): логотип + опис; «Контакти» (пошта + Telegram / Viber / Facebook з фірмовими іконками з graphics/BrandIcons.tsx, Simple Icons CC0); «Документи» (політика — посилання, оферта — «скоро»); для тих, хто увійшов, — посилання «Тарифи та кредити» і форма «Якої функції вам не вистачає?» (sendFeedbackAction у app/feedback/actions.ts → public.feedback). Навігації у футері немає — вона дублювала шапку.
+• ✅ Контакти в одному місці: app/utils/contacts.ts (CONTACT_EMAIL, PRODUCT_NAME, SOCIAL_CHANNELS). ⚠️ ЗАГЛУШКИ: incluedassistant@gmail.com і адреси каналів (t.me/incluedassistant, facebook.com/incluedassistant, Viber) — не перевірені, треба зареєструвати; створивши канал, вписати url і isLive: true (тоді зникне «— скоро»).
+• ✅ Стиль продукту для нових компонентів: основний текст text-xs font-bold, заголовки блоків text-sm font-black, дрібні підписи text-[11px] font-bold, головна кнопка — зелена, text-xs font-black uppercase. Контраст тексту — не світліше slate-500 на кремовому фоні.
+• ✅ /privacy — політика конфіденційності офіційно-юридичною мовою (Закон № 2297-VI), 11 розділів; тексти в app/privacy/_content/, верстка — один документ + плашка «Коротко». Володілець — фізична особа Halyna Danylko (бета безкоштовна, ФОП поки не потрібен; перед оплатою — оновити на ФОП, п. 1.5). Розділи про ШІ та передачу даних третім особам свідомо прибрано (⚠️ повернутися перед оплатою: закон вимагає повідомляти, кому передаються дані).
+• ✅ proxy.ts: PUBLIC_PAGES = ["/privacy"] — сторінки, доступні всім, зокрема гостям (сюди ж додати оферту).
+• ✅ /billing — заглушка «Тарифи та кредити»: баланс, як працюють кредити, «пакети скоро». Ціни не вказані (вирішуємо на Кроці 4).
+• ✅ Виправлено помилки лінтера: Logo — Link замість <a>, прибрано any в AuthZone і authService, вихід у UserMenu — через router.replace("/") + router.refresh().
 • ⏳ Ще не розбито (>150 рядків): AdaptedResultTabs.tsx, UploadBookModal.tsx, upload/route.ts, upload/actions.ts, ChildForm.tsx, RoleForm.tsx.
+• ⏳ Llama-конвеєр (upload/route.ts, llama-parser.ts, structure-builder.ts, r2-streamer.ts, pdf-parser.ts, ParagraphSelector/Workspace, useParagraphText) ще живий — прибираємо разом із Кроком 3. Невикористані пакети: axios, form-data, pdf-text-reader.
+• 💡 Відкрите питання: ім'я дитини зараз іде в OpenAI (prompt-templates.ts) — для адаптації не потрібне, варто замінити на «Дитина».
 
 Крок 2: Відлагодження базової генерації (Текст + Фото + Тести)
 
@@ -89,7 +102,10 @@ IncluEdAssistant.ai — веб-додаток (Mobile-First, Neurodiversity-frie
 
 Крок 4: Базові сторінки кабінету та Оплата
 
-• Створити та підключити сторінки з меню UserMenu.tsx: /dashboard/children (керування дітьми, ліміт 3 дитини), /dashboard/documents (історія адаптацій). (/profile — ✅ зроблено.)• Зверстати сторінку тарифів /billing (пакети кредитів із billing_plans) і підключити еквайринг з Webhook для нарахування кредитів.
+• Створити та підключити сторінки з меню UserMenu.tsx: /dashboard/children (керування дітьми, ліміт 3 дитини), /dashboard/documents (історія адаптацій). (/profile — ✅ зроблено.)
+• Зверстати сторінку тарифів /billing (пакети кредитів із billing_plans) і підключити еквайринг з Webhook для нарахування кредитів. (Заглушка /billing — ✅ є.)
+• Перед оплатою: ФОП, публічна оферта (/offer у PUBLIC_PAGES), оновити володільця в /privacy (app/privacy/_content/types.ts) і повернути розділ про передачу даних.
+• Канали новин (Telegram / Viber / Facebook-сторінка): автопублікація оновлень — щонайменше в Telegram через бота.
 • Додати легкий роут /api/health для UptimeRobot, щоб сайт і база Supabase не засинали.
 
 ## МОЯ КОМАНДА ТА РОЛІ ШІ (Як зі мною працювати)

@@ -40,11 +40,12 @@ export default async function Header() {
   const isUserLoggedIn = !!user;
 
   return (
+    // Та сама кремова смуга й лінія, що й у підвалі (Footer.tsx) — шапка і підвал у парі
     <header
-      className="max-w-6xl mx-auto px-4 md:px-6 py-6 flex flex-col gap-4 relative z-50 w-full"
+      className="w-full border-b-2 border-chrome-line bg-chrome relative z-50"
       role="banner"
     >
-      <div className="flex justify-between items-center w-full">
+      <div className="max-w-6xl mx-auto px-4 md:px-6 py-4 flex justify-between items-center w-full">
         <Logo />
 
         <div className="flex items-center gap-4">
