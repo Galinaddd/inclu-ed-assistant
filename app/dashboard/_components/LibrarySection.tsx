@@ -9,23 +9,47 @@ import SubjectSelectorSkeleton from "./SubjectSelectorSkeleton";
 import BookSelectorSkeleton from "./BookSelectorSkeleton";
 import BooksPanel, { PendingBooksSkeleton } from "./BooksPanel";
 import AdaptationWorkspace from "./AdaptationWorkspace";
-import type { ChildProfile, DashboardUserRole } from "../types";
+import BookWorkspace from "./BookWorkspace";
+import type {
+  ChildProfile,
+  DashboardUserRole,
+  MaterialSource,
+} from "../types";
 
 interface LibrarySectionProps {
   child: ChildProfile;
+  source: MaterialSource;
   subjectId: string | null;
   bookId: string | null;
   userRole: DashboardUserRole;
 }
 
-// Серверна частина правої панелі: предмети, підручники, робоча зона.
+// Рідна дитина вчителя отримує формат «для дому», як у батьків
+function getOutputRole(userRole: DashboardUserRole, child: ChildProfile) {
+  return userRole === "teacher" && child.is_own_child ? "family" : userRole;
+}
+
+// Серверна частина правої панелі.
+// «Свій матеріал» → одразу форма, без предметів і книг.
+// «З підручника» → предмети, книги, а форма — лише коли книгу обрано.
 // Предмети й книги вантажаться паралельно, бо обидва id вже є в адресі.
 export default async function LibrarySection({
   child,
+  source,
   subjectId,
   bookId,
   userRole,
 }: LibrarySectionProps) {
+  if (source === "own") {
+    return (
+      <AdaptationWorkspace
+        key={`${child.id}-own`}
+        activeChild={child}
+        userRole={getOutputRole(userRole, child)}
+      />
+    );
+  }
+
   // Як і раніше в екшенах: довідники читаються адмінським клієнтом
   const supabase = await createAdminServerConnection();
   const [subjects, books] = await Promise.all([
@@ -40,10 +64,6 @@ export default async function LibrarySection({
   const activeBook = activeSubject
     ? (books.find((b) => b.id === bookId) ?? null)
     : null;
-
-  // Рідна дитина вчителя отримує формат «для дому», як у батьків
-  const outputRole: DashboardUserRole =
-    userRole === "teacher" && child.is_own_child ? "family" : userRole;
 
   return (
     <div className="space-y-5 w-full">
@@ -64,25 +84,25 @@ export default async function LibrarySection({
         <PendingBooksSkeleton />
       )}
 
-      <AdaptationWorkspace
-        key={`${child.id}-${activeSubject?.id ?? ""}-${activeBook?.id ?? ""}`}
-        activeChild={child}
-        activeSubject={activeSubject}
-        activeBook={activeBook}
-        userRole={outputRole}
-      />
+      {activeBook && (
+        <BookWorkspace key={activeBook.id} activeBook={activeBook} />
+      )}
     </div>
   );
 }
 
 // Заглушка для першого завантаження правої панелі
+// («Свій матеріал» нічого з бази не чекає, тож заглушка йому не потрібна)
 export function LibrarySectionSkeleton({
   child,
+  source,
   hasSubject,
 }: {
   child: ChildProfile;
+  source: MaterialSource;
   hasSubject: boolean;
 }) {
+  if (source === "own") return null;
   return (
     <div className="space-y-5 w-full">
       <SubjectSelectorSkeleton schoolClass={child.school_class} />

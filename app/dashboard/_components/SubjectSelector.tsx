@@ -26,9 +26,9 @@ export default function SubjectSelector({
 
   return (
     <div className="bg-card border-2 border-border p-5 rounded-3xl shadow-xs text-left w-full space-y-3 animate-in fade-in duration-200">
-      <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
-        📚 Оберіть предмет для {childName}:
-      </p>
+      <h2 className="text-sm font-bold text-slate-800">
+        <span aria-hidden>📚</span> Оберіть предмет для {childName}
+      </h2>
       <div className="flex flex-wrap gap-1.5">
         {subjects.map((subj) => {
           const isSubjActive = activeSubject?.id === subj.id;
@@ -36,10 +36,10 @@ export default function SubjectSelector({
             <button
               key={subj.id}
               onClick={() => setActiveSubject(subj)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold border-2 transition-all cursor-pointer focus:outline-hidden active:scale-95 ${
+              className={`px-4 py-2 rounded-xl text-xs border-2 transition-all cursor-pointer focus:outline-hidden active:scale-95 ${
                 isSubjActive
-                  ? "bg-amber-100/90 border-amber-400 text-slate-900 font-black shadow-3xs"
-                  : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                  ? "bg-amber-100/90 border-amber-400 text-slate-900 font-bold shadow-3xs"
+                  : "bg-white font-medium text-slate-700 border-slate-200 hover:border-slate-300"
               }`}
             >
               {subj.subject_name}

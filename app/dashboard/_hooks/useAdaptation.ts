@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { adaptMaterialAction } from "../actions";
+import { NO_SUBJECT } from "@/app/utils/ai/prompt-templates";
 import type {
   AdaptationFormData,
   ChildProfile,
@@ -42,7 +43,7 @@ export function useAdaptation() {
           userRole: userRole,
           subjectName: activeSubject
             ? activeSubject.subject_name
-            : "Предмет не вказано",
+            : NO_SUBJECT,
           contentType: formData.tab as "text" | "attachment" | "test",
           clientChildData: {
             id: activeChild.id,

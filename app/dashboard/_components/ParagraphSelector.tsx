@@ -45,7 +45,7 @@ export default function ParagraphSelector({
 
   if (loadingParagraphs) {
     return (
-      <div className="bg-card border-2 border-border p-5 rounded-3xl text-center text-xs font-bold text-muted-foreground/60 animate-pulse">
+      <div className="bg-card border-2 border-border p-5 rounded-3xl text-center text-xs font-medium text-slate-600">
         Синхронізуємо зміст підручника...
       </div>
     );
@@ -53,17 +53,18 @@ export default function ParagraphSelector({
 
   if (chaptersList.length === 0) {
     return (
-      <div className="bg-card border-2 border-border p-5 rounded-3xl shadow-xs text-left w-full text-xs font-bold text-amber-600/80 bg-amber-50/40 border-dashed border-amber-200 animate-pulse">
-        Структура підручника порожня або ще генерується фоновим потоком...
+      <div className="bg-card border-2 border-border p-5 rounded-3xl shadow-xs text-left w-full text-xs font-medium text-amber-900 bg-amber-50/40 border-dashed border-amber-200">
+        <span aria-hidden>📄</span> Зміст цього підручника ще не підготовлено. Скоро тут можна буде
+        гортати сторінки й обирати їх для адаптації.
       </div>
     );
   }
 
   return (
     <div className="w-full space-y-2 animate-in fade-in duration-200">
-      <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider pl-1">
-        📌 Зміст підручника (Оберіть тему або параграф):
-      </p>
+      <h2 className="text-sm font-bold text-slate-800 pl-1">
+        <span aria-hidden>📌</span> Зміст підручника: оберіть тему або параграф
+      </h2>
 
       {chaptersList.map((chapter, chIndex) => {
         const chapterTitle =
@@ -82,15 +83,15 @@ export default function ParagraphSelector({
             <button
               type="button"
               onClick={() => toggleChapter(chapterTitle)}
-              className="w-full p-4 flex items-center justify-between font-black text-xs text-slate-800 hover:bg-slate-50/80 text-left transition-colors cursor-pointer focus:outline-hidden"
+              className="w-full p-4 flex items-center justify-between font-bold text-xs text-slate-800 hover:bg-slate-50/80 text-left transition-colors cursor-pointer focus:outline-hidden"
             >
               <span className="truncate pr-4 flex items-center gap-2">
                 📖 {chapterTitle}
               </span>
               {isOpen ? (
-                <ChevronUp className="h-4 w-4 shrink-0 text-slate-400" />
+                <ChevronUp className="h-4 w-4 shrink-0 text-slate-600" />
               ) : (
-                <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+                <ChevronDown className="h-4 w-4 shrink-0 text-slate-600" />
               )}
             </button>
 
@@ -124,24 +125,24 @@ export default function ParagraphSelector({
                       }
                       className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer flex items-center gap-3 focus:outline-hidden active:scale-98 ${
                         isParagraphActive
-                          ? "bg-sky-100/70 border-sky-700 text-sky-950 font-black shadow-3xs scale-[1.01]"
+                          ? "bg-sky-100/70 border-sky-700 text-sky-950 font-bold shadow-3xs scale-[1.01]"
                           : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
                       }`}
                     >
                       <div
-                        className={`h-8 w-8 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${
+                        className={`h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
                           isParagraphActive
                             ? "bg-sky-700 text-white"
-                            : "bg-slate-100 text-slate-500"
+                            : "bg-slate-100 text-slate-600"
                         }`}
                       >
                         {pageMark}
                       </div>
                       <div className="truncate">
-                        <span className="text-[9px] block font-black text-slate-400 uppercase tracking-tight">
+                        <span className="text-caption block font-bold text-slate-600 uppercase tracking-tight">
                           Параграф / Тема
                         </span>
-                        <span className="text-xs font-bold block truncate text-slate-900 mt-0.5">
+                        <span className="text-xs font-medium block truncate text-slate-900 mt-0.5">
                           {p.title || "Читати далі"}
                         </span>
                       </div>

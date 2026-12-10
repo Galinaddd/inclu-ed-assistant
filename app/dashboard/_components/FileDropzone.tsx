@@ -50,10 +50,10 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       {!file ? (
         <div className="space-y-3 pointer-events-none">
           <div className="h-12 w-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center mx-auto shadow-xs">
-            <UploadCloud className="h-6 w-6 text-slate-400" />
+            <UploadCloud className="h-6 w-6 text-slate-600" />
           </div>
           <div>
-            <p className="text-xs font-black text-slate-700">
+            <p className="text-xs font-bold text-slate-700">
               Перетягніть PDF-підручник сюди або{" "}
               <span className="text-sky-700 underline">
                 оберіть на комп'ютері
@@ -64,13 +64,13 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       ) : (
         <div className="space-y-3 pointer-events-none animate-in fade-in zoom-in-95">
           <div className="h-12 w-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto">
-            <span className="text-emerald-600 text-xs font-black">PDF</span>
+            <span className="text-emerald-600 text-xs font-bold">PDF</span>
           </div>
           <div className="max-w-xs mx-auto">
-            <p className="text-xs font-black text-slate-900 truncate">
+            <p className="text-xs font-bold text-slate-900 truncate">
               {file.name}
             </p>
-            <p className="text-[10px] font-bold text-slate-400 mt-0.5">
+            <p className="text-caption font-medium text-slate-600 mt-0.5">
               {(file.size / (1024 * 1024)).toFixed(2)} МБ
             </p>
           </div>

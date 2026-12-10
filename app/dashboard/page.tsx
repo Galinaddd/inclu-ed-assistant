@@ -11,6 +11,8 @@ import ChildrenPanel from "./_components/ChildrenPanel";
 import LibrarySection, {
   LibrarySectionSkeleton,
 } from "./_components/LibrarySection";
+import SourceSwitch from "./_components/SourceSwitch";
+import type { MaterialSource } from "./types";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -41,12 +43,23 @@ export default async function DashboardPage({
   const activeChild =
     children.find((c) => c.id === childParam) ??
     (children.length === 1 ? children[0] : null);
-  const subjectId = activeChild ? readParam(params.subject) : null;
+  // Звідки матеріал: з адреси, інакше за замовчуванням —
+  // вчитель з учнем → підручник; батьки й рідна дитина вчителя → свій
+  const sourceParam = readParam(params.source);
+  const source: MaterialSource =
+    sourceParam === "book" || sourceParam === "own"
+      ? sourceParam
+      : userRole === "teacher" && !activeChild?.is_own_child
+        ? "book"
+        : "own";
+  // Предмет і книга мають сенс лише для шляху «з підручника»
+  const subjectId =
+    activeChild && source === "book" ? readParam(params.subject) : null;
   const bookId = subjectId ? readParam(params.book) : null;
 
   return (
     <DashboardNavigationProvider
-      current={{ childId: activeChild?.id ?? null, subjectId, bookId }}
+      current={{ childId: activeChild?.id ?? null, source, subjectId, bookId }}
     >
       <div className="bg-background font-sans text-foreground">
         <main className="max-w-6xl mx-auto px-4 md:px-6 py-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
@@ -58,25 +71,28 @@ export default async function DashboardPage({
 
           {/* ПРАВА ПАНЕЛЬ — ГОЛОВНА РОБОЧА ЗОНА */}
           <div className="lg:col-span-8 flex flex-col gap-5 w-full">
+            {activeChild && <SourceSwitch source={source} />}
             {activeChild ? (
               <Suspense
                 fallback={
                   <LibrarySectionSkeleton
                     child={activeChild}
+                    source={source}
                     hasSubject={!!subjectId}
                   />
                 }
               >
                 <LibrarySection
                   child={activeChild}
+                  source={source}
                   subjectId={subjectId}
                   bookId={bookId}
                   userRole={userRole}
                 />
               </Suspense>
             ) : (
-              <div className="bg-card border-2 border-border p-10 rounded-3xl text-center text-muted-foreground font-bold text-sm shadow-xs">
-                😴 Оберіть картку учня ліворуч, щоб почати роботу.
+              <div className="bg-card border-2 border-border p-10 rounded-3xl text-center text-slate-600 font-medium text-sm shadow-xs">
+                <span aria-hidden>🧒</span> Оберіть картку дитини, щоб почати роботу.
               </div>
             )}
           </div>

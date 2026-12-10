@@ -110,10 +110,10 @@ export default function ParagraphWorkspace({
     <div className="bg-card border-2 border-slate-200 p-6 rounded-3xl shadow-xs text-left w-full space-y-4 mt-2 animate-in zoom-in-95 duration-200">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-dashed border-slate-200 pb-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">
+          <span className="text-caption font-bold uppercase tracking-wider bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">
             {activeParagraph.chapter_title || "Розділ"}
           </span>
-          <h4 className="font-black text-base text-slate-900 mt-1.5">
+          <h4 className="font-bold text-base text-slate-900 mt-1.5">
             📄 Матеріал: Параграф №{activeParagraph.paragraph_number || ""}
           </h4>
         </div>
@@ -123,10 +123,10 @@ export default function ParagraphWorkspace({
             type="button"
             onClick={handleSpeech}
             disabled={loadingTextFromR2 || !extractedText}
-            className={`text-xs font-bold px-3 py-2 rounded-xl border-2 transition-all cursor-pointer flex items-center gap-1.5 focus:outline-hidden ${
+            className={`text-xs px-3 py-2 rounded-xl border-2 transition-all cursor-pointer flex items-center gap-1.5 focus:outline-hidden ${
               isSpeaking
-                ? "bg-red-500/10 border-red-500 text-red-600 hover:bg-red-500/20 font-black animate-pulse"
-                : "bg-white border-slate-200 hover:bg-slate-100 text-slate-700"
+                ? "bg-red-500/10 border-red-500 text-red-600 hover:bg-red-500/20 font-bold"
+                : "bg-white font-medium border-slate-200 hover:bg-slate-100 text-slate-700"
             }`}
           >
             <Volume2 className="h-4 w-4" />
@@ -137,7 +137,7 @@ export default function ParagraphWorkspace({
             type="button"
             onClick={handleCopy}
             disabled={loadingTextFromR2 || !extractedText}
-            className="text-xs font-bold bg-white border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-2 rounded-xl border-2 transition-colors cursor-pointer flex items-center gap-1.5 focus:outline-hidden"
+            className="text-xs font-medium bg-white border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-2 rounded-xl border-2 transition-colors cursor-pointer flex items-center gap-1.5 focus:outline-hidden"
           >
             {isCopied ? (
               <Check className="h-4 w-4 text-emerald-600" />
@@ -160,14 +160,14 @@ export default function ParagraphWorkspace({
           <article
             className="
               text-lg lg:text-xl tracking-wide leading-relaxed lg:leading-loose text-slate-800 select-text
-              [&_h1]:text-2xl [&_h1]:lg:text-3xl [&_h1]:font-black [&_h1]:mt-6 [&_h1]:mb-4 [&_h1]:text-slate-900
-              [&_h2]:text-xl [&_h2]:lg:text-2xl [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:text-slate-900
+              [&_h1]:text-2xl [&_h1]:lg:text-3xl [&_h1]:font-bold [&_h1]:mt-6 [&_h1]:mb-4 [&_h1]:text-slate-900
+              [&_h2]:text-xl [&_h2]:lg:text-2xl [&_h2]:font-medium [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:text-slate-900
               [&_p]:mb-4 [&_p]:text-pretty
-              [&_strong]:font-black [&_strong]:text-blue-700
+              [&_strong]:font-bold [&_strong]:text-blue-700
               [&_ul]:list-disc [&_ul]:list-inside [&_ul]:my-4 [&_ul]:space-y-1.5
               [&_ol]:list-decimal [&_ol]:list-inside [&_ol]:my-4 [&_ol]:space-y-1.5
               [&_table]:w-full [&_table]:border-collapse [&_table]:my-6 [&_table]:rounded-xl [&_table]:overflow-hidden
-              [&_th]:bg-slate-50 [&_th]:font-bold [&_th]:p-3 [&_th]:border-b-2 [&_th]:border-slate-200
+              [&_th]:bg-slate-50 [&_th]:font-medium [&_th]:p-3 [&_th]:border-b-2 [&_th]:border-slate-200
               [&_td]:p-3 [&_td]:border-b [&_td]:border-slate-100
               [&_blockquote]:border-l-4 [&_blockquote]:border-blue-500 [&_blockquote]:bg-blue-50/50 [&_blockquote]:p-3 [&_blockquote]:my-4 [&_blockquote]:rounded-r-lg
               
@@ -178,7 +178,7 @@ export default function ParagraphWorkspace({
             dangerouslySetInnerHTML={{ __html: formattedHtml }}
           />
         ) : (
-          <p className="text-sm font-bold text-slate-400 text-center py-6">
+          <p className="text-sm font-medium text-slate-600 text-center py-6">
             Матеріал уроку завантажується...
           </p>
         )}

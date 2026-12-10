@@ -14,7 +14,7 @@ const DOCUMENTS = [
 
 // Спільний стиль заголовків колонок підвалу (без капсу — легше для дислексії)
 export const footerHeadingClass =
-  "mb-2 flex items-center gap-2 text-sm font-black text-foreground";
+  "mb-2 flex items-center gap-2 text-sm font-bold text-foreground";
 
 export default function FooterInfo({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
@@ -27,17 +27,17 @@ export default function FooterInfo({ isLoggedIn }: { isLoggedIn: boolean }) {
         </h2>
         <ul className="flex flex-col gap-1.5">
           {DOCUMENTS.map((doc) => (
-            <li key={doc.title} className="text-xs font-bold text-slate-600">
+            <li key={doc.title} className="text-xs font-medium text-slate-600">
               {doc.href ? (
                 <Link
                   href={doc.href}
-                  className="font-black text-emerald-800 underline underline-offset-4 hover:text-emerald-950 transition-colors"
+                  className="font-bold text-emerald-800 underline underline-offset-4 hover:text-emerald-950 transition-colors"
                 >
                   {doc.title}
                 </Link>
               ) : (
                 <>
-                  {doc.title} <span className="text-slate-500">— скоро</span>
+                  {doc.title} <span className="text-slate-600">— скоро</span>
                 </>
               )}
             </li>

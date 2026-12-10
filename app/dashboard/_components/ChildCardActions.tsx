@@ -11,7 +11,7 @@ interface ChildCardActionsProps {
 
 const ICON_BUTTON =
   "h-8 w-8 rounded-lg bg-white/80 border border-slate-200 flex items-center justify-center " +
-  "opacity-50 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-emerald-600/50 " +
+  "opacity-75 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-emerald-600/50 " +
   "transition-opacity cursor-pointer focus:outline-hidden";
 
 // Бліді значки ✏️ 🗑️ у куті обраної картки; яскравішають при наведенні/фокусі.

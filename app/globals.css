@@ -6,10 +6,60 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Шкала тексту (CLAUDE.md 3.1). Окремий @theme без inline: утиліти беруть
+   розмір зі змінної. Значення тут — лише реєстрація класів; справжня шкала
+   рахується нижче від базового розміру зони. Міжрядковий ≥ 1.5 (WCAG 1.4.12). */
+@theme {
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.5;
+  --text-xs: 1rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 1.125rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.25rem;
+  --text-base--line-height: 1.6;
+}
+
+/* БАЗОВИЙ РОЗМІР ЗОНИ = основний текст (text-xs); решта — пропорції від нього:
+   text-caption ×0.857 (підписи), text-sm ×1.143 (заголовки блоків),
+   text-base ×1.286 (великий текст). Змінюємо лише --base-size зони. */
+:root {
+  --base-size: 1rem; /* сторінка: 16px */
+}
+.zone-header {
+  --base-size: 0.875rem; /* шапка: 14px */
+}
+.zone-footer {
+  --base-size: 0.75rem; /* футер: 12px */
+}
+.zone-panel {
+  --base-size: 0.875rem; /* ліва панель дашборду (діти): 14px */
+}
+/* Шкалу перераховуємо в кожній зоні: інакше змінні успадкувалися б
+   вже обчисленими від базового розміру сторінки */
+:root,
+.zone-header,
+.zone-footer,
+.zone-panel {
+  --text-caption: calc(var(--base-size) * 0.857);
+  --text-xs: var(--base-size);
+  --text-sm: calc(var(--base-size) * 1.143);
+  --text-base: calc(var(--base-size) * 1.286);
+}
+
 @theme inline {
   /* Головна палітра: шрифт та базові текстові контейнери */
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
+  /* Шрифти підключаються в app/layout.tsx. Раніше тут було
+     --font-sans: var(--font-sans) — змінна посилалася сама на себе,
+     і браузер показував випадковий системний шрифт. */
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-heading: var(--font-nunito), system-ui, sans-serif;
+  /* Дитячий контент (результат адаптації): клас font-child */
+  --font-child: var(--font-andika), var(--font-nunito), sans-serif;
+
+  /* BDA: великі текстові площини — не чисто білі (менше відблиску),
+     а м'який кремовий; контраст з темним текстом лишається ≥ 15:1 */
+  --color-white: #fffdf8;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -62,4 +112,22 @@
 *:focus-visible {
   outline: 3px solid rgba(15, 23, 42, 0.3) !important;
   outline-offset: 2px;
+}
+
+/* Людина ввімкнула в системі «Зменшити рух» (СДУГ, вестибулярні порушення,
+   тривожність): вимикаємо анімації й плавні переходи на всьому сайті.
+   Спінер лишається, але крутиться повільно — щоб було видно, що процес іде. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 3s !important;
+    animation-iteration-count: infinite !important;
+  }
 }

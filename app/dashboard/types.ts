@@ -2,6 +2,9 @@
 
 export type DashboardUserRole = "teacher" | "family";
 
+// Звідки береться матеріал: з підручника чи свій (фото, документ, текст)
+export type MaterialSource = "book" | "own";
+
 // Скільки дітей можуть додати батьки (у вчителя ліміту немає)
 export const PARENT_CHILDREN_LIMIT = 3;
 

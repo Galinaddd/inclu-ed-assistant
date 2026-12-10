@@ -32,14 +32,14 @@ export default function FeedbackForm() {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-xs font-bold leading-relaxed text-emerald-950"
+        className="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-xs font-medium leading-relaxed text-emerald-950"
       >
         <span aria-hidden="true">✅</span> Дякуємо! Ми прочитаємо вашу ідею і
         врахуємо її в розвитку платформи.
         <button
           type="button"
           onClick={() => setSent(false)}
-          className="mt-1 block min-h-10 text-xs font-black text-emerald-900 underline underline-offset-4 hover:text-emerald-950 cursor-pointer"
+          className="mt-1 block min-h-10 text-xs font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950 cursor-pointer"
         >
           Написати ще
         </button>
@@ -60,18 +60,18 @@ export default function FeedbackForm() {
         disabled={isPending}
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Напишіть ідею чи побажання — ми читаємо кожне повідомлення"
-        className="w-full resize-none rounded-2xl border-2 border-slate-200 bg-white p-4 text-sm text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:outline-hidden disabled:opacity-60"
+        className="w-full resize-none rounded-2xl border-2 border-slate-500 bg-white p-4 text-sm text-slate-900 placeholder:text-slate-500 transition-colors hover:border-slate-700 focus:outline-hidden disabled:opacity-60"
         required
       />
       {error && (
-        <p role="alert" className="text-xs font-bold text-rose-800">
+        <p role="alert" className="text-xs font-medium text-rose-800">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={isPending}
-        className="self-start rounded-xl bg-emerald-700 px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-xs transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 cursor-pointer"
+        className="self-start rounded-xl bg-emerald-700 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 cursor-pointer"
       >
         {isPending ? "Надсилаємо..." : "Надіслати"}
       </button>

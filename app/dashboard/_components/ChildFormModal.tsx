@@ -74,7 +74,7 @@ export default function ChildFormModal(props: ChildFormModalProps) {
     >
       {(error || refs.refsError) && (
         <div
-          className="mb-3 p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-bold text-left"
+          className="mb-3 p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-medium text-left"
           role="alert"
         >
           ⚠️ {error || refs.refsError}

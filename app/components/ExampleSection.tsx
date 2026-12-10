@@ -21,7 +21,7 @@ const LANDING_DEMO_CONTENT = `
 Що потрібно рослині для обіду.
 - ☀️ Світло сонця (дає енергію)
 - 💧 Вода з коріння (напоює рослину)
-- 💨 Повітря (вуглекислий газ, яким ми дихаємо)
+- 🍃 Повітря (вуглекислий газ, який ми видихаємо)
 </child-simple>
 
 <child-story>
@@ -39,12 +39,12 @@ export default function ExampleSection() {
       aria-labelledby="demo-heading"
     >
       <div className="text-left mb-4">
-        <span className="text-xs font-black uppercase tracking-widest text-sky-700 bg-sky-100 px-3 py-1 rounded-md">
+        <span className="text-xs font-bold uppercase tracking-widest text-sky-700 bg-sky-100 px-3 py-1 rounded-md">
           Демонстрація системи
         </span>
         <h2
           id="demo-heading"
-          className="text-xl md:text-2xl font-black text-[#0F172A] mt-2"
+          className="text-xl md:text-2xl font-bold text-[#0F172A] mt-2"
         >
           Тема: Як рослини їдять? (Фотосинтез)
         </h2>

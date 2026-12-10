@@ -1,0 +1,93 @@
+import { LlamaCloud } from "@llamaindex/llama-cloud"; //
+
+interface LlamaElement {
+  type: string;
+  level?: number;
+  md?: string;
+  value?: string;
+}
+
+interface LlamaPageItem {
+  page_number: number;
+  items: LlamaElement[];
+}
+
+/**
+ * 🛠️ СУПЕР-ДЕБАГЕР:
+ * Приймає тільки jobId, сам стягує результат від Лами і виводить зміст у консоль.
+ * Жодних записів у базу чи R2 не відбувається!
+ */
+export async function debugFindAndLogContents(jobId: string): Promise<void> {
+  console.log(
+    `\n⏳ [DEBUG-LLAMA] Починаємо забирати джобу ${jobId} з Llama Cloud...`,
+  );
+
+  try {
+    // Якщо ти використовуєш офіційне SDK, воно саме зчитає LLAMA_CLOUD_API_KEY з env
+    const client = new LlamaCloud();
+
+    // Стягуємо сирий результат, витягуючи структурні блоки (items)
+    const result = await client.parsing.get(jobId, {
+      expand: ["items"], // Нам потрібні тільки items для пошуку структури
+    });
+
+    const pages = (result as any).items?.pages || [];
+    if (pages.length === 0) {
+      console.log(
+        "🚨 [DEBUG-LLAMA] Результат успішний, але масив сторінок (pages) порожній.",
+      );
+      return;
+    }
+
+    const sortedPages = [...pages].sort(
+      (a: any, b: any) => a.page_number - b.page_number,
+    );
+    const contentKeywords = ["зміст", "оглавление", "содержание", "contents"];
+
+    console.log(
+      `\n================= 🚀 СТАРТ АНАЛІЗУ ЗМІСТУ ДЖОБИ: ${jobId} =================`,
+    );
+    let foundAny = false;
+
+    sortedPages.forEach((page: any) => {
+      const pageText =
+        page.items
+          ?.map((el: LlamaElement) => el.value || el.md || "")
+          .join(" ") || "";
+      const lowerText = pageText.toLowerCase();
+
+      // Шукаємо ключові слова по всій книзі (включаючи кінець підручника)
+      if (contentKeywords.some((keyword) => lowerText.includes(keyword))) {
+        foundAny = true;
+        const pageMarkdown =
+          page.items
+            ?.map((el: LlamaElement) => el.md || el.value || "")
+            .join("\n") || "";
+
+        console.log(
+          `\n📄 [ЗМІСТ ЗНАЙДЕНО] Фізична сторінка файлу: №${page.page_number}`,
+        );
+        console.log(
+          `--------------------------------------------------------------------------------`,
+        );
+        console.log(pageMarkdown);
+        console.log(
+          `--------------------------------------------------------------------------------\n`,
+        );
+      }
+    });
+
+    if (!foundAny) {
+      console.log("❌ [DEBUG-LLAMA] Сторінок зі словом 'Зміст' не виявлено.");
+    }
+
+    console.log(
+      "================= 🏁 КІНЕЦЬ АНАЛІЗУ ЗМІСТУ =================\n",
+    );
+  } catch (error: any) {
+    console.error(
+      "❌ Критична помилка дебагера при отриманні джоби:",
+      error.message,
+    );
+  }
+}

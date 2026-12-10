@@ -28,16 +28,16 @@ export default function ChildCard({
           : "bg-card border-border hover:border-foreground/10"
       }`}
     >
-      <p className="text-sm font-black text-foreground flex justify-between items-center gap-2">
-        <span className="truncate">👶 {child.child_name}</span>
+      <p className="text-sm font-bold text-foreground flex justify-between items-center gap-2">
+        <span className="truncate"><span aria-hidden>🧒</span> {child.child_name}</span>
         {isActive && (
-          <span className="text-[9px] bg-emerald-active text-background px-1.5 py-0.5 rounded-md font-black uppercase tracking-wider shrink-0">
+          <span className="text-caption bg-emerald-active text-background px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider shrink-0">
             Активний
           </span>
         )}
       </p>
 
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold text-muted-foreground/70">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-caption font-medium text-slate-600">
         {child.child_age && <span>🎂 Вік: {child.child_age} р.</span>}
         {child.school_class && <span>Клас: {child.school_class}</span>}
         {showOwnChildBadge && (
@@ -47,10 +47,10 @@ export default function ChildCard({
 
       {/* Діагноз до 2 рядків; повна назва — у підказці при наведенні */}
       <p
-        className="text-xs font-bold text-foreground/80 line-clamp-2 leading-snug pt-1 border-t border-dashed border-border w-full text-left"
+        className="text-xs font-medium text-foreground/80 line-clamp-2 leading-snug pt-1 border-t border-dashed border-border w-full text-left"
         title={child.ref_diagnoses?.title || undefined}
       >
-        🧬 {child.ref_diagnoses?.title || "Діагноз не вказано"}
+        <span aria-hidden>📋</span> {child.ref_diagnoses?.title || "Діагноз не вказано"}
       </p>
     </button>
   );
