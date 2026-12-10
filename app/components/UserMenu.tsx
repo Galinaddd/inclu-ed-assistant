@@ -18,8 +18,10 @@ export default function UserMenu({ userLetter, userEmail }: UserMenuProps) {
       await handleSignOutClick(); // 🌟 Викликаємо наш чистий метод
       setShowUserMenu(false);
 
-      // Жорсткий резистентний вихід на корінь сайту, щоб Next.js напевно збив клієнтський кеш роутера
-      window.location.href = "/";
+      // Переходимо на головну й оновлюємо серверні дані (шапка, футер),
+      // щоб після виходу ніде не лишилось даних попереднього користувача
+      router.replace("/");
+      router.refresh();
     } catch (error) {
       console.error("Помилка виходу:", error);
     }
@@ -59,16 +61,6 @@ export default function UserMenu({ userLetter, userEmail }: UserMenuProps) {
                 className="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
               >
                 👤 Мій профіль
-              </button>
-
-              <button
-                onClick={() => {
-                  router.push("/onboarding");
-                  setShowUserMenu(false);
-                }}
-                className="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
-              >
-                ⚙️ Змінити роль (Онбординг)
               </button>
 
               <button

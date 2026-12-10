@@ -1,7 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerConnection } from "@/app/utils/supabase/server";
 
-export async function middleware(request: NextRequest) {
+// Сторінки, які бачать усі без входу (юридичні документи, новини)
+const PUBLIC_PAGES = ["/privacy", "/news"];
+
+export async function proxy(request: NextRequest) {
   const supabase = await createServerConnection();
   const {
     data: { user },
@@ -11,7 +14,8 @@ export async function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
 
   // 1. Пропускаємо системні маршрути авторизації Next/Supabase
-  if (currentPath.startsWith("/auth")) {
+  //    і публічні сторінки, доступні всім (гостям, новим і старим користувачам)
+  if (currentPath.startsWith("/auth") || PUBLIC_PAGES.includes(currentPath)) {
     return NextResponse.next();
   }
 
@@ -45,10 +49,9 @@ export async function middleware(request: NextRequest) {
   }
 
   // Сценарій Б: Онбординг пройдено успішно (роль є в базі)
-  // Не пускаємо назад на лендинг або анкету онбордингу
-  if (currentPath === "/" //|| currentPath === "/onboarding"
-  )
-  {
+  // Не пускаємо назад на лендинг або анкету онбордингу: онбординг — лише
+  // перший старт. Дітей додають з дашборду, роль змінюють у /profile.
+  if (currentPath === "/" || currentPath === "/onboarding") {
     url.pathname = "/dashboard";
     return NextResponse.redirect(url); // Тільки на твій готовий Дашборд
   }

@@ -39,6 +39,9 @@ export const childFormSchema = z.object({
 
   // Стало: поле обов'язкове, з чітким текстом помилки
   programId: z.string().min(1, "Будь ласка, оберіть освітню програму учня."),
+
+  // Галочка «рідна дитина» — бачить лише вчитель (колонка is_own_child)
+  isOwnChild: z.boolean().optional(),
 });
 
 export type ChildFormValues = z.infer<typeof childFormSchema>;

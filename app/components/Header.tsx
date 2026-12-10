@@ -3,6 +3,7 @@ import { createServerConnection } from "@/app/utils/supabase/server"; // Тві�
 import Logo from "./graphics/Logo";
 import AuthZone from "./AuthZone";
 import UserMenu from "./UserMenu";
+import NewsBell from "./NewsBell";
 
 export default async function Header() {
   // 1. Ініціалізуємо Supabase-клієнт на сервері (миттєва перевірка куків сесії)
@@ -40,14 +41,18 @@ export default async function Header() {
   const isUserLoggedIn = !!user;
 
   return (
+    // Та сама кремова смуга й лінія, що й у підвалі (Footer.tsx) — шапка і підвал у парі
     <header
-      className="max-w-6xl mx-auto px-4 md:px-6 py-6 flex flex-col gap-4 relative z-50 w-full"
+      className="w-full border-b-2 border-chrome-line bg-chrome relative z-50"
       role="banner"
     >
-      <div className="flex justify-between items-center w-full">
+      <div className="max-w-6xl mx-auto px-4 md:px-6 py-4 flex justify-between items-center w-full">
         <Logo />
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
+          {/* Новини сервісу — бачать усі, зелена крапка = є непрочитане */}
+          <NewsBell />
+
           {/* 🌟 БОНУСНА ПЛАШКА: Тепер виводить реальну цифру creditsLeft з бази */}
           <span className="hidden lg:inline-flex items-center gap-1.5 px-4 py-1.5 bg-amber-100 border-2 border-amber-400 rounded-full text-xs font-bold text-amber-950 shadow-xs">
             <span aria-hidden="true">🎁</span>{" "}
