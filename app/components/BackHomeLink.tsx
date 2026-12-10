@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-// «← На головну» — угорі й унизу довгої сторінки, щоб не гортати назад
+// «← На головну» — угорі й унизу довгих сторінок (політика, новини)
 export default function BackHomeLink() {
   return (
     <Link

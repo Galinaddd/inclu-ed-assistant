@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerConnection } from "@/app/utils/supabase/server";
 
-// Сторінки, які бачать усі без входу (юридичні документи)
-const PUBLIC_PAGES = ["/privacy"];
+// Сторінки, які бачать усі без входу (юридичні документи, новини)
+const PUBLIC_PAGES = ["/privacy", "/news"];
 
 export async function proxy(request: NextRequest) {
   const supabase = await createServerConnection();

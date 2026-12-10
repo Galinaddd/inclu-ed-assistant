@@ -3,6 +3,7 @@ import { createServerConnection } from "@/app/utils/supabase/server"; // Тві�
 import Logo from "./graphics/Logo";
 import AuthZone from "./AuthZone";
 import UserMenu from "./UserMenu";
+import NewsBell from "./NewsBell";
 
 export default async function Header() {
   // 1. Ініціалізуємо Supabase-клієнт на сервері (миттєва перевірка куків сесії)
@@ -48,7 +49,10 @@ export default async function Header() {
       <div className="max-w-6xl mx-auto px-4 md:px-6 py-4 flex justify-between items-center w-full">
         <Logo />
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
+          {/* Новини сервісу — бачать усі, зелена крапка = є непрочитане */}
+          <NewsBell />
+
           {/* 🌟 БОНУСНА ПЛАШКА: Тепер виводить реальну цифру creditsLeft з бази */}
           <span className="hidden lg:inline-flex items-center gap-1.5 px-4 py-1.5 bg-amber-100 border-2 border-amber-400 rounded-full text-xs font-bold text-amber-950 shadow-xs">
             <span aria-hidden="true">🎁</span>{" "}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BackHomeLink from "./_components/BackHomeLink";
+import BackHomeLink from "@/app/components/BackHomeLink";
 import PolicySectionBlock from "./_components/PolicySectionBlock";
 import { SECTIONS_DATA } from "./_content/sections-data";
 import { SECTIONS_RIGHTS } from "./_content/sections-rights";
