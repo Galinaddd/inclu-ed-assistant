@@ -47,7 +47,6 @@ export function useAdaptation() {
           contentType: formData.tab as "text" | "attachment" | "test",
           clientChildData: {
             id: activeChild.id,
-            child_name: activeChild.child_name,
             school_class: activeChild.school_class || 1,
             support_level: activeChild.support_level || 1,
             child_age: activeChild.child_age || 7,

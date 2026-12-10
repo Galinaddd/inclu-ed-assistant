@@ -2,7 +2,7 @@
 // Додавання підручника, два виклики з UploadBookModal:
 //   ЕТАП 1 — перевірки прев'ю (назва файлу, програма НУШ, титулка, дублікати SHA-256);
 //   ЕТАП 2 — PDF уже в R2: записуємо картку книги в public.books.
-// Парсинг через Llama Cloud прибрано (стара версія: _unused/llama/upload-route-with-llama.ts).
+// Парсинг через Llama Cloud прибрано (стара версія — в історії git).
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
         publisher: "Видавництво НУШ",
         cover_url: "/images/default-book-cover.png",
         parent_book_id: null,
-        book_structure: [],
+        book_structure: null, // зміст ще не побудовано (Крок 3, етап 3)
       });
 
       if (insertError) {

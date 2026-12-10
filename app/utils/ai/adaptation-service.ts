@@ -21,7 +21,6 @@ export async function runTextAdaptationPipeline(params: {
   // ✨ ПЕРЕДАЄМО ГОТОВІ ДАНІ З КЛІЄНТА (Економія на запитах до профілю)
   clientChildData: {
     id: string;
-    child_name: string;
     school_class: number;
     support_level: number;
     child_age: number;
@@ -36,7 +35,6 @@ export async function runTextAdaptationPipeline(params: {
   // Розпаковуємо чисті дані дитини, які прилетіли з клієнта за 0 мілісекунд
   const {
     id: childId,
-    child_name,
     school_class,
     support_level,
     child_age,
@@ -87,14 +85,13 @@ export async function runTextAdaptationPipeline(params: {
       : "gpt-4o-mini"; // 1-4 клас для мами (включаючи Математику) йде через дешеву модель!
 
   console.log(
-    `[ШІ-Диспетчер] Жива адаптація для: ${child_name} (Клас: ${school_class}, Код Діагнозу: ${diagnosis_code}). Модель: ${modelToUse}`,
+    `[ШІ-Диспетчер] Жива адаптація (Клас: ${school_class}, Код Діагнозу: ${diagnosis_code}). Модель: ${modelToUse}`,
   );
 
   // =================================================================
 
   // 2. Розділяємо логіку на Системний закон та Вхідні дані користувача
   const systemPrompt = generateSystemPrompt({
-    childName: child_name,
     diagnosisTitle: diagnosis_title,
     aiInstructions: aiInstructions,
     supportLevel: support_level,

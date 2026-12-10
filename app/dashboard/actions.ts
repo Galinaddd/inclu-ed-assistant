@@ -1,6 +1,5 @@
 "use server";
-// Генерація ШІ-адаптації. Старі функції (предмети/книги/параграфи, Llama)
-// перенесено в _unused/llama/dashboard-actions-old.ts — їх замінив dashboard-queries.ts.
+// Генерація ШІ-адаптації. Ім'я дитини сюди не передається (не потрібне ШІ).
 
 import { createAdminServerConnection } from "@/app/utils/supabase/server";
 import { uploadTextToR2, downloadTextFromR2 } from "@/app/utils/r2/r2-helpers";
@@ -15,7 +14,6 @@ interface AdaptTextParams {
   clientChildData: {
     // ✨ Додаємо жорстку типізацію під наш швидкий флоу
     id: string;
-    child_name: string;
     school_class: number;
     support_level: number;
     child_age: number;

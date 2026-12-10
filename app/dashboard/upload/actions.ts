@@ -1,11 +1,11 @@
 "use server";
 // Завантаження підручника: видача тимчасового посилання для прямого запису PDF у R2.
 // Перевірки книги — у маршруті upload/route.ts.
-// Старі екшени (verifyBookMetadataAction, Llama) — у _unused/llama/upload-actions-with-llama.ts.
 
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { r2Client, R2_BUCKET_NAME } from "@/app/utils/r2/r2";
+import { getBookSourcePdfKey } from "@/app/utils/r2/naming";
 
 export async function generatePresignedR2UrlAction(
   originalName: string,
@@ -23,7 +23,7 @@ export async function generatePresignedR2UrlAction(
 
     // 🔥 ЗАМІСТЬ DATE.NOW ТА RANDOM: називаємо файл його унікальним SHA-256 відбитком
     // Завдяки цьому посилання на той самий підручник ЗАВЖДИ буде ідентичним!
-    const fileKey = `books/source-pdf/${fileHash}.pdf`;
+    const fileKey = getBookSourcePdfKey(fileHash);
 
     const command = new PutObjectCommand({
       Bucket: R2_BUCKET_NAME,

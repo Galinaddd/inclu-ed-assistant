@@ -21,7 +21,7 @@ export default function BooksPanel({
   books,
   activeBook,
 }: BooksPanelProps) {
-  const { selectBook, refresh } = useDashboardNavigation();
+  const { selectBook } = useDashboardNavigation();
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
   return (
@@ -33,8 +33,6 @@ export default function BooksPanel({
           activeBook={activeBook}
           setActiveBook={(book) => book && selectBook(book.id)}
           setIsUploadOpen={setIsUploadOpen}
-          // Realtime сповістив, що книга оновилася: перечитуємо дані з сервера
-          onBookUpdate={refresh}
         />
       </PendingZone>
 

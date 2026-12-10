@@ -24,7 +24,7 @@
    text-caption ×0.857 (підписи), text-sm ×1.143 (заголовки блоків),
    text-base ×1.286 (великий текст). Змінюємо лише --base-size зони. */
 :root {
-  --base-size: 1rem; /* сторінка: 16px */
+  --base-size: 0.875rem; /* сторінка: 14px */
 }
 .zone-header {
   --base-size: 0.875rem; /* шапка: 14px */

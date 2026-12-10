@@ -1,15 +1,12 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { createClientConnection } from "@/app/utils/supabase/client"; // 🟢 Твій оригінальний робочий імпорт, який не викликає помилок
-// 🟢 Твій оригінальний робочий імпорт, який не викликає помилок:
+import React from "react";
 
 interface BookData {
   id: string;
   title: string;
   publisher: string | null;
   publishing_year: number | null;
-  book_structure?: any; // Поле для відстеження готовності
 }
 
 interface BookSelectorProps {
@@ -18,49 +15,17 @@ interface BookSelectorProps {
   activeBook: BookData | null;
   setActiveBook: (book: BookData | null) => void;
   setIsUploadOpen: (open: boolean) => void;
-  onBookUpdate?: (updatedBook: BookData) => void; // Колбек для сповіщення батьківського компонента
 }
 
+// Полиця підручників предмета. Кожну книгу можна відкрити одразу:
+// без змісту вона гортається посторінково (зміст будується пізніше, Крок 3).
 export default function BookSelector({
   subjectName,
   books,
   activeBook,
   setActiveBook,
   setIsUploadOpen,
-  onBookUpdate,
 }: BookSelectorProps) {
-  // Інтегруємо безпечну Realtime-підписку з фіксом типізації `payload`
-  useEffect(() => {
-    const processingBooks = books.filter((book) => !book.book_structure);
-    if (processingBooks.length === 0) return;
-
-    // Створюємо з'єднання через твій хелпер
-    const supabase = createClientConnection();
-
-    const channel = supabase
-      .channel("dashboard-books-realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "books" },
-        (payload: any) => {
-          // 🟢 Фікс помилки implicit 'any'
-          const updatedBook = payload.new as BookData;
-          const isTargetBook = processingBooks.some(
-            (b) => b.id === updatedBook.id,
-          );
-
-          if (isTargetBook && updatedBook.book_structure && onBookUpdate) {
-            onBookUpdate(updatedBook);
-          }
-        },
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [books, onBookUpdate]);
-
   // М'які дитячі градієнти для обкладинок (без різких кольорів)
   const getCoverBg = (title: string) => {
     const colors = [
@@ -81,19 +46,15 @@ export default function BookSelector({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {books.map((book) => {
           const isBookActive = activeBook?.id === book.id;
-          const isProcessing = !book.book_structure;
-
           return (
             <button
               key={book.id}
-              onClick={() => !isProcessing && setActiveBook(book)}
-              disabled={isProcessing}
+              type="button"
+              onClick={() => setActiveBook(book)}
               className={`p-3 rounded-2xl border-2 text-left transition-all flex items-center gap-4 focus:outline-hidden ${
-                isProcessing
-                  ? "bg-slate-50 border-slate-200 text-slate-600 cursor-not-allowed opacity-70"
-                  : isBookActive
-                    ? "bg-amber-50 border-amber-400 text-slate-900 shadow-3xs font-bold cursor-pointer scale-[1.01]"
-                    : "bg-white border-slate-200 text-slate-700 hover:border-slate-300 cursor-pointer active:scale-98"
+                isBookActive
+                  ? "bg-amber-50 border-amber-400 text-slate-900 shadow-3xs font-bold cursor-pointer scale-[1.01]"
+                  : "bg-white border-slate-200 text-slate-700 hover:border-slate-300 cursor-pointer active:scale-98"
               }`}
             >
               {/* Візуальна обкладинка підручника (Титулка) */}
@@ -110,16 +71,9 @@ export default function BookSelector({
 
               {/* Інформація */}
               <div className="truncate w-full space-y-0.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-slate-950 truncate">
-                    {book.title}
-                  </p>
-                  {isProcessing && (
-                    <span className="text-caption font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-sm shrink-0">
-                      ОБРОБКА
-                    </span>
-                  )}
-                </div>
+                <p className="text-xs font-bold text-slate-950 truncate">
+                  {book.title}
+                </p>
                 <p
                   className={`text-caption font-medium ${isBookActive ? "text-amber-800/90" : "text-slate-600"}`}
                 >
