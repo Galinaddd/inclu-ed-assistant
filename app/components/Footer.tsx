@@ -15,7 +15,7 @@ export default async function Footer() {
 
   return (
     <footer
-      className="mt-10 border-t-2 border-chrome-line bg-chrome"
+      className="zone-footer mt-10 border-t-2 border-chrome-line bg-chrome"
       role="contentinfo"
     >
       <div className="max-w-6xl mx-auto px-4 md:px-6 py-8">
@@ -23,14 +23,14 @@ export default async function Footer() {
           {/* Логотип і коротко про продукт */}
           <div className="flex flex-col items-start gap-3">
             <Logo />
-            <p className="max-w-sm text-xs font-bold leading-relaxed text-slate-600">
+            <p className="max-w-sm text-xs font-medium leading-relaxed text-slate-600">
               Адаптуємо шкільні матеріали для дітей з особливими освітніми
               потребами — з 1 по 11 клас, з урахуванням рівня підтримки.
             </p>
             {user && (
               <Link
                 href="/billing"
-                className="inline-flex min-h-10 items-center gap-1.5 text-xs font-black text-emerald-800 underline underline-offset-4 hover:text-emerald-950 transition-colors"
+                className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-emerald-800 underline underline-offset-4 hover:text-emerald-950 transition-colors"
               >
                 <span aria-hidden="true">💳</span> Тарифи та кредити
               </Link>
@@ -43,7 +43,7 @@ export default async function Footer() {
         </div>
 
         {/* Нижня смуга */}
-        <div className="mt-6 flex flex-col items-center justify-between gap-2 border-t border-chrome-line pt-5 text-center text-[11px] font-bold text-slate-500 sm:flex-row sm:text-left">
+        <div className="mt-6 flex flex-col items-center justify-between gap-2 border-t border-chrome-line pt-5 text-center text-caption font-medium text-slate-600 sm:flex-row sm:text-left">
           <span>© {year} IncluEdAssistant.ai</span>
           <span>Відповідає стандартам НУШ та рівням підтримки МОН України</span>
           <span>

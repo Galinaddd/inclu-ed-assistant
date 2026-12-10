@@ -42,6 +42,8 @@ export default function UploadBookModal({
   // --- СТЕЙТИ ПРОЦЕСУ ЗАВАНТАЖЕННЯ (Тепер повністю синхронізовані) ---
   const [isProcessing, setIsProcessing] = useState(false);
   const [isProcessingSuccess, setIsProcessingSuccess] = useState(false);
+  // Така книга вже є: показуємо спокійне повідомлення з кнопкою, без автозакриття
+  const [isDuplicate, setIsDuplicate] = useState(false);
   const [fileHash, setFileHash] = useState<string>("");
   const [loadingStage, setLoadingStage] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -61,6 +63,7 @@ export default function UploadBookModal({
     setFileHash("");
     setIsProcessing(false);
     setIsProcessingSuccess(false);
+    setIsDuplicate(false);
     setErrorMessage("");
     setLoadingStage("");
     setSecondsElapsed(0);
@@ -137,12 +140,12 @@ export default function UploadBookModal({
     }, 1000);
 
     try {
-      setLoadingStage("Вирахування цифрового відбитку файлу (SHA-256)...");
+      setLoadingStage("Читаємо файл...");
       const computedHash = await calculateFileSHA256(file);
       setFileHash(computedHash);
 
       setLoadingStage(
-        "Створення полегшеного прев'ю для верифікації microstructure...",
+        "Готуємо перші сторінки для перевірки...",
       );
       const { PDFDocument } = await import("pdf-lib");
       const fileArrayBuffer = (await file.arrayBuffer()).slice(0);
@@ -162,7 +165,7 @@ export default function UploadBookModal({
       });
 
       setLoadingStage(
-        "Запуск крос-валідації метаданих та перевірка дублікатів у базі...",
+        "Перевіряємо клас і предмет та чи немає вже такої книги...",
       );
       const routePayload = new FormData();
       routePayload.append("file", miniPreviewFile);
@@ -180,24 +183,24 @@ export default function UploadBookModal({
       if (!routeResponse.ok) {
         const errorData = await routeResponse.json();
         throw new Error(
-          errorData.error || "Файл не пройшов контроль метаданих.",
+          errorData.error || "Файл не пройшов перевірку. Переконайтеся, що це підручник для цього класу й предмета.",
         );
       }
 
       const routeResult = await routeResponse.json();
       if (routeResult.status === "DUPLICATE") {
         if (timerRef.current) clearInterval(timerRef.current);
-        setLoadingStage(`💡 Цей підручник вже є в системі! Підключаємо...`);
-        setTimeout(() => {
-          if (onSuccess && routeResult.data) onSuccess(routeResult.data);
-          handleResetModalState();
-          onClose();
-        }, 4000);
+        if (onSuccess && routeResult.data) onSuccess(routeResult.data);
+        setIsDuplicate(true);
+        setIsProcessingSuccess(true);
+        setIsProcessing(false);
+        setFile(null);
+        router.refresh();
         return;
       }
 
       setLoadingStage(
-        "Книга перевірена. Отримання токену хмари Cloudflare R2...",
+        "Книгу перевірено. Готуємо завантаження...",
       );
       const r2TokenRes = await generatePresignedR2UrlAction(
         file.name,
@@ -209,14 +212,14 @@ export default function UploadBookModal({
         !r2TokenRes.fileKey
       ) {
         throw new Error(
-          r2TokenRes?.error || "Не вдалося згенерувати токен доступу до R2.",
+          r2TokenRes?.error || "Не вдалося підготувати завантаження. Спробуйте ще раз.",
         );
       }
 
       const { uploadUrl, fileKey } = r2TokenRes;
 
       setLoadingStage(
-        "Пряме безпечне завантаження оригінальної книги в Cloudflare R2...",
+        "Завантажуємо книгу...",
       );
       const r2UploadResponse = await fetch(uploadUrl, {
         method: "PUT",
@@ -224,9 +227,9 @@ export default function UploadBookModal({
         body: file,
       });
       if (!r2UploadResponse.ok)
-        throw new Error("Не вдалося завантажити оригінальний файл в R2.");
+        throw new Error("Не вдалося завантажити файл. Перевірте інтернет і спробуйте ще раз.");
       setLoadingStage(
-        "Ініціалізація нейромережі Llama Cloud через транзит зі сховища R2...",
+        "Реєструємо підручник у бібліотеці...",
       );
       const registerPayload = new FormData();
       registerPayload.append("fileKey", fileKey);
@@ -243,13 +246,13 @@ export default function UploadBookModal({
       if (!registerResponse.ok) {
         const errorData = await registerResponse.json();
         throw new Error(
-          errorData.error || "Бекенд не зміг ініціювати транзит в Llama Cloud.",
+          errorData.error || "Не вдалося зареєструвати підручник у бібліотеці.",
         );
       }
 
       const registerResult = await registerResponse.json();
 
-      if (registerResult.status === "PROCESSING") {
+      if (registerResult.status === "REGISTERED") {
         if (timerRef.current) clearInterval(timerRef.current);
         setIsProcessingSuccess(true);
         setIsProcessing(false);
@@ -290,20 +293,22 @@ export default function UploadBookModal({
           <div>
             <h3
               id="modal-title"
-              className="font-black text-base text-slate-900 tracking-tight break-words"
+              className="font-bold text-base text-slate-900 tracking-tight break-words"
             >
               {isProcessingSuccess
-                ? "🎉 Завантаження успішне"
+                ? isDuplicate
+                  ? "📚 Підручник уже є"
+                  : "🎉 Завантаження успішне"
                 : "➕ Додати новий підручник"}
             </h3>
-            <p className="text-[10px] font-bold text-slate-400 mt-0.5 uppercase tracking-wider">
+            <p className="text-caption font-medium text-slate-600 mt-0.5 uppercase tracking-wider">
               {subjectName} • {schoolClass} Клас
             </p>
           </div>
           <button
             type="button"
             onClick={handleSafeClose}
-            className="h-8 w-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-600 transition active:scale-95 cursor-pointer"
+            className="h-8 w-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-600 transition active:scale-95 cursor-pointer"
             aria-label="Закрити вікно"
             disabled={isProcessing}
           >
@@ -315,6 +320,7 @@ export default function UploadBookModal({
           /* КРОК 4: Інформаційний екран успіху */
           <UploadSuccessStage
             secondsElapsed={secondsElapsed}
+            isDuplicate={isDuplicate}
             onClose={onClose}
             onResetSuccessState={handleResetModalState}
           />
@@ -336,15 +342,10 @@ export default function UploadBookModal({
 
               {fileHash && !isProcessing && (
                 <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1 animate-in fade-in duration-200">
-                  <div className="flex items-center gap-2 text-xs font-black text-emerald-800">
+                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>
-                      Цифровий відбиток згенеровано! Книга готова до перевірки.
-                    </span>
+                    <span>Файл прочитано. Можна перевіряти.</span>
                   </div>
-                  <p className="text-[10px] font-mono bg-white/70 p-2 rounded border border-emerald-100 truncate select-all text-slate-600">
-                    SHA-256: {fileHash}
-                  </p>
                 </div>
               )}
 
@@ -356,7 +357,7 @@ export default function UploadBookModal({
               />
 
               {errorMessage && (
-                <div className="flex items-start gap-2.5 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-bold animate-in fade-in duration-200">
+                <div className="flex items-start gap-2.5 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-medium animate-in fade-in duration-200">
                   <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
                   <span className="break-words whitespace-normal">
                     {errorMessage}
@@ -371,7 +372,7 @@ export default function UploadBookModal({
                 type="button"
                 onClick={handleSafeClose}
                 disabled={isProcessing}
-                className="w-full sm:w-1/3 py-3 border-2 border-slate-200 text-slate-700 bg-white font-black text-xs uppercase tracking-wider rounded-xl transition cursor-pointer text-center active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-1/3 py-3 border-2 border-slate-200 text-slate-700 bg-white font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer text-center active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Скасувати
               </button>
@@ -380,7 +381,7 @@ export default function UploadBookModal({
                 type="button"
                 onClick={handleTriggerHashing}
                 disabled={!file || isProcessing}
-                className="w-full sm:w-2/3 py-3 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-100 text-white disabled:text-slate-400 font-black text-xs uppercase tracking-wider rounded-xl shadow-md disabled:shadow-none transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                className="w-full sm:w-2/3 py-3 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-100 text-white disabled:text-slate-500 font-bold text-xs uppercase tracking-wider rounded-xl shadow-md disabled:shadow-none transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
               >
                 {isProcessing ? (
                   <div className="flex items-center gap-2">

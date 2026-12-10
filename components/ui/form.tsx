@@ -70,7 +70,7 @@ const FormLabel = React.forwardRef<
     <span
       ref={ref}
       className={cn(
-        "text-xs font-black uppercase tracking-wider text-slate-500",
+        "text-xs font-bold uppercase tracking-wider text-slate-600",
         className,
       )}
       {...props}
@@ -106,7 +106,7 @@ const FormMessage = React.forwardRef<
     <p
       ref={ref}
       id={`${id}-error`}
-      className={cn("text-xs font-bold text-rose-600", className)}
+      className={cn("text-xs font-medium text-rose-600", className)}
       {...props}
     >
       {body}

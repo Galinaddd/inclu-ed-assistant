@@ -57,7 +57,7 @@ export default function FormContent({
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Вставте сюди скопійований текст параграфа підручника НУШ..."
-          className="w-full flex-1 p-5 rounded-2xl border-2 border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 resize-none min-h-[160px] transition-colors hover:border-slate-300 focus:outline-hidden"
+          className="w-full flex-1 p-5 rounded-2xl border-2 border-slate-500 bg-white text-sm text-slate-900 placeholder:text-slate-500 resize-none min-h-[160px] transition-colors hover:border-slate-700 focus:outline-hidden"
         />
       )}
 
@@ -84,12 +84,12 @@ export default function FormContent({
           />
           {!file ? (
             <div className="space-y-2 pointer-events-none flex flex-col items-center">
-              <UploadCloud className="h-6 w-6 text-slate-400" />
-              <p className="text-xs font-black text-slate-700">
+              <UploadCloud className="h-6 w-6 text-slate-600" />
+              <p className="text-xs font-bold text-slate-700">
                 Перетягніть фото схеми сюди або{" "}
                 <span className="text-sky-700 underline">оберіть файл</span>
               </p>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <p className="text-caption font-medium text-slate-600 uppercase tracking-wider">
                 PNG, JPG
               </p>
             </div>
@@ -100,7 +100,7 @@ export default function FormContent({
                 alt="Preview"
                 className="h-14 w-14 object-cover rounded-xl border border-slate-200"
               />
-              <p className="text-xs font-black text-slate-900 truncate max-w-xs">
+              <p className="text-xs font-bold text-slate-900 truncate max-w-xs">
                 {file.name}
               </p>
             </div>
@@ -115,10 +115,10 @@ export default function FormContent({
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder="Опишіть ситуацію (наприклад: 'Дитина плутає цифри 3 і 8, як пояснити граючи?')...."
-            className="w-full p-5 rounded-2xl border-2 border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 resize-none min-h-[120px] transition-colors hover:border-slate-300 focus:outline-hidden"
+            className="w-full p-5 rounded-2xl border-2 border-slate-500 bg-white text-sm text-slate-900 placeholder:text-slate-500 resize-none min-h-[120px] transition-colors hover:border-slate-700 focus:outline-hidden"
           />
 
-          <div className="p-4 bg-sky-50/60 border border-sky-200/80 rounded-2xl flex items-start gap-3 text-[11px] font-bold text-sky-950 leading-relaxed shadow-3xs">
+          <div className="p-4 bg-sky-50/60 border border-sky-200/80 rounded-2xl flex items-start gap-3 text-caption font-medium text-sky-950 leading-relaxed shadow-3xs">
             <HelpCircle className="h-4 w-4 shrink-0 text-sky-700 mt-0.5" />
             <span className="break-words whitespace-normal text-left">
               ШІ не просто перепише текст, а створить індивідуальну підказку,

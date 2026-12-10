@@ -10,7 +10,7 @@ import OwnChildCheckbox from "./OwnChildCheckbox";
 
 // Підпис головної кнопки для кожного режиму форми
 const SUBMIT_LABELS: Record<ChildFormVariant, string> = {
-  onboarding: "🚀 ЗАПУСТИТИ КАБІНЕТ",
+  onboarding: "✅ ЗБЕРЕГТИ І ПОЧАТИ",
   create: "➕ Додати дитину",
   edit: "💾 Зберегти зміни",
 };
@@ -120,7 +120,7 @@ export default function ChildForm({
 
       {loadingRefs ? (
         <div
-          className="py-12 text-center text-xs font-bold text-slate-400 animate-pulse"
+          className="py-12 text-center text-xs font-medium text-slate-600"
           role="status"
         >
           ⏳ Завантаження довідників МОН...
@@ -129,7 +129,7 @@ export default function ChildForm({
         <div className="space-y-5">
           {/* 👶 ПОЛЕ ВВОДУ: ІМ'Я ДИТИНИ / УЧНЯ */}
           <div className="flex flex-col gap-1 w-full text-left">
-            <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">
+            <label className="text-caption font-bold text-slate-600 uppercase tracking-wider ml-1">
               {role === "parent" ? "Ім'я вашої дитини:" : "ПІБ або ім'я учня:"}
             </label>
             <input
@@ -141,10 +141,10 @@ export default function ChildForm({
                   : "Наприклад: Учень 1, Артем К..."
               }
               disabled={submitLoading}
-              className="w-full rounded-xl border-2 border-slate-200 p-2.5 text-xs font-bold text-slate-900 focus:border-emerald-700 outline-none bg-white transition"
+              className="w-full rounded-xl border-2 border-slate-500 p-2.5 text-xs font-medium text-slate-900 focus:border-emerald-700 outline-none bg-white transition"
             />
             {errors.childName && (
-              <p className="text-[10px] text-rose-600 font-bold">
+              <p className="text-caption text-rose-600 font-medium">
                 {String(errors.childName.message)}
               </p>
             )}
@@ -153,7 +153,7 @@ export default function ChildForm({
           {/* Сітка Віку та Класу */}
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">
+              <label className="text-caption font-bold text-slate-600 uppercase tracking-wider ml-1">
                 Вік дитини (5-18):
               </label>
               <input
@@ -166,17 +166,17 @@ export default function ChildForm({
                   setValue("childAge", e.target.value);
                   onChangeValues({ childAge: e.target.value });
                 }}
-                className="w-full rounded-xl border-2 border-slate-200 p-2.5 text-xs font-bold text-slate-900 focus:border-emerald-700 outline-none bg-white transition"
+                className="w-full rounded-xl border-2 border-slate-500 p-2.5 text-xs font-medium text-slate-900 focus:border-emerald-700 outline-none bg-white transition"
               />
               {errors.childAge && (
-                <p className="text-[10px] text-rose-600 font-bold">
+                <p className="text-caption text-rose-600 font-medium">
                   {String(errors.childAge.message)}
                 </p>
               )}
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">
+              <label className="text-caption font-bold text-slate-600 uppercase tracking-wider ml-1">
                 Шкільний клас (1-11):
               </label>
               <input
@@ -189,10 +189,10 @@ export default function ChildForm({
                   setValue("schoolClass", e.target.value);
                   onChangeValues({ schoolClass: e.target.value });
                 }}
-                className="w-full rounded-xl border-2 border-slate-200 p-2.5 text-xs font-bold text-slate-900 focus:border-emerald-700 outline-none bg-white transition"
+                className="w-full rounded-xl border-2 border-slate-500 p-2.5 text-xs font-medium text-slate-900 focus:border-emerald-700 outline-none bg-white transition"
               />
               {errors.schoolClass && (
-                <p className="text-[10px] text-rose-600 font-bold">
+                <p className="text-caption text-rose-600 font-medium">
                   {String(errors.schoolClass.message)}
                 </p>
               )}
@@ -200,7 +200,7 @@ export default function ChildForm({
           </div>
           {/* 1. Категорія труднощів (Діагноз) */}
           <div className="flex flex-col gap-1.5 w-full">
-            <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">
+            <label className="text-caption font-bold text-slate-600 uppercase tracking-wider ml-1">
               1. Категорія сприйняття або труднощів дитини:
             </label>
             <select
@@ -211,7 +211,7 @@ export default function ChildForm({
                 setValue("childProfile", e.target.value);
                 onChangeValues({ childProfile: e.target.value || null });
               }}
-              className="w-full rounded-xl border-2 border-slate-200 p-3 text-xs font-bold text-slate-900 focus:border-emerald-700 outline-none bg-white transition cursor-pointer"
+              className="w-full rounded-xl border-2 border-slate-500 p-3 text-xs font-medium text-slate-900 focus:border-emerald-700 outline-none bg-white transition cursor-pointer"
             >
               <option value="">-- Оберіть особливість із бази даних --</option>
               {sortedGroups.map(([groupId, group]) => (
@@ -225,7 +225,7 @@ export default function ChildForm({
               ))}
             </select>
             {errors.childProfile && (
-              <p className="text-[10px] text-rose-600 font-bold">
+              <p className="text-caption text-rose-600 font-medium">
                 {String(errors.childProfile.message)}
               </p>
             )}
@@ -233,7 +233,7 @@ export default function ChildForm({
 
           {/* 2. Вибір освітньої програми НУШ */}
           <div className="flex flex-col gap-1.5 w-full">
-            <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">
+            <label className="text-caption font-bold text-slate-600 uppercase tracking-wider ml-1">
               2. Освітня програма (НУШ або інша):
             </label>
             <select
@@ -244,7 +244,7 @@ export default function ChildForm({
                 setValue("programId", e.target.value);
                 onChangeValues({ programId: e.target.value || null });
               }}
-              className="w-full rounded-xl border-2 border-slate-200 p-3 text-xs font-bold text-slate-900 focus:border-emerald-700 outline-none bg-white transition cursor-pointer"
+              className="w-full rounded-xl border-2 border-slate-500 p-3 text-xs font-medium text-slate-900 focus:border-emerald-700 outline-none bg-white transition cursor-pointer"
             >
               <option value="">-- Оберіть освітню програму дитини --</option>
               {programsList?.map((prog) => (
@@ -254,7 +254,7 @@ export default function ChildForm({
               ))}
             </select>
             {errors.programId && (
-              <p className="text-[10px] text-rose-600 font-bold">
+              <p className="text-caption text-rose-600 font-medium">
                 {String(errors.programId.message)}
               </p>
             )}
@@ -262,7 +262,7 @@ export default function ChildForm({
 
           {/* 3. Офіційний рівень підтримки МОН */}
           <div className="flex flex-col gap-1.5 w-full">
-            <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">
+            <label className="text-caption font-bold text-slate-600 uppercase tracking-wider ml-1">
               3. Офіційний рівень підтримки МОН:
             </label>
             <select
@@ -277,7 +277,7 @@ export default function ChildForm({
                     : 3,
                 });
               }}
-              className="w-full rounded-xl border-2 border-slate-200 p-3 text-xs font-bold text-slate-900 focus:border-emerald-700 outline-none bg-white transition cursor-pointer"
+              className="w-full rounded-xl border-2 border-slate-500 p-3 text-xs font-medium text-slate-900 focus:border-emerald-700 outline-none bg-white transition cursor-pointer"
             >
               {supportLevelsList.map((level) => (
                 <option
@@ -290,12 +290,12 @@ export default function ChildForm({
             </select>
 
             {currentLevel && (
-              <div className="p-3 bg-slate-50/80 border border-slate-100 rounded-xl text-[11px] font-medium text-slate-400 mt-2 animate-in fade-in duration-150">
+              <div className="p-3 bg-slate-50/80 border border-slate-100 rounded-xl text-caption font-medium text-slate-600 mt-2 animate-in fade-in duration-150">
                 {currentLevel.description}
               </div>
             )}
             {errors.supportLevel && (
-              <p className="text-[10px] text-rose-600 font-bold">
+              <p className="text-caption text-rose-600 font-medium">
                 {String(errors.supportLevel.message)}
               </p>
             )}
@@ -315,7 +315,7 @@ export default function ChildForm({
               variant="outline"
               disabled={submitLoading}
               onClick={onBack}
-              className="py-2.5 px-5 bg-white border-2 border-slate-200 hover:bg-slate-50 text-xs font-bold rounded-xl transition"
+              className="py-2.5 px-5 bg-white border-2 border-slate-200 hover:bg-slate-50 text-xs font-medium rounded-xl transition"
             >
               {variant === "onboarding" ? "Назад" : "Скасувати"}
             </Button>
@@ -323,7 +323,7 @@ export default function ChildForm({
             <Button
               type="submit"
               disabled={submitLoading}
-              className="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black rounded-xl border-b-4 border-emerald-900 active:border-b-0 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl border-b-4 border-emerald-900 active:border-b-0 transition flex items-center justify-center gap-2 cursor-pointer"
             >
               {submitLoading ? "Зберігаємо дані..." : SUBMIT_LABELS[variant]}
             </Button>

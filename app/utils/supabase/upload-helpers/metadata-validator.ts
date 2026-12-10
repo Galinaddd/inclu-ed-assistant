@@ -7,7 +7,7 @@ export function validateNushMetadata(
   // 1. Сначала железная проверка класса (она у тебя уже работает идеально)
   if (detected.detectedClass !== expectedClass) {
     throw new Error(
-      `🚨 Помилка валідації НУШ: Цей підручник містить маркери ${detected.detectedClass}-го класу, а ви завантажуєте його в кабінет ${expectedClass}-го класу!`,
+      `Схоже, це підручник для ${detected.detectedClass}-го класу, а ви додаєте його до ${expectedClass}-го класу. Перевірте, чи це правильний файл.`,
     );
   }
 
@@ -38,7 +38,7 @@ export function validateNushMetadata(
   // Если ШІ-парсер или filename-парсер выдали предмет, в котором вообще нет пересечений с кабинетом
   if (!isSubjectMatch && detected.detectedSubject !== "Предмет НУШ") {
     throw new Error(
-      `🚨 Помилка дисципліни: Цей підручник визначено як "${detected.detectedSubject}", а ваш поточний кабінет — "${expectedSubjectName}". Перевірте правильність файлу!`,
+      `Схоже, це підручник з предмета «${detected.detectedSubject}», а ви додаєте його до предмета «${expectedSubjectName}». Перевірте, чи це правильний файл.`,
     );
   }
 }

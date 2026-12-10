@@ -9,26 +9,29 @@ import React, {
   useTransition,
 } from "react";
 import { useRouter } from "next/navigation";
+import type { MaterialSource } from "../types";
 
 // Рівень, з якого почалося перемикання: все, що нижче, стає напівпрозорим
-type NavLevel = "child" | "subject" | "book";
+type NavLevel = "child" | "source" | "subject" | "book";
 // Зона дашборду, яка питає «чи я зараз оновлююсь?»
 type DashboardZone = "subjects" | "books" | "workspace";
 
 const ZONE_DIMMED_BY: Record<DashboardZone, NavLevel[]> = {
-  subjects: ["child"],
-  books: ["child", "subject"],
-  workspace: ["child", "subject", "book"],
+  subjects: ["child", "source"],
+  books: ["child", "source", "subject"],
+  workspace: ["child", "source", "subject", "book"],
 };
 
 interface SelectionIds {
   childId: string | null;
+  source: MaterialSource | null;
   subjectId: string | null;
   bookId: string | null;
 }
 
 interface DashboardNavigationValue {
   selectChild: (childId: string) => void;
+  selectSource: (source: MaterialSource) => void;
   selectSubject: (subjectId: string) => void;
   selectBook: (bookId: string) => void;
   refresh: () => void;
@@ -42,6 +45,7 @@ const DashboardNavigationContext =
 function buildUrl(ids: Partial<SelectionIds>) {
   const params = new URLSearchParams();
   if (ids.childId) params.set("child", ids.childId);
+  if (ids.source) params.set("source", ids.source);
   if (ids.subjectId) params.set("subject", ids.subjectId);
   if (ids.bookId) params.set("book", ids.bookId);
   const query = params.toString();
@@ -76,12 +80,17 @@ export function DashboardNavigationProvider({
     startTransition(() => router.refresh());
   }, [router]);
 
-  const { childId, subjectId } = current;
+  // Нова дитина → source скидається (у кожної дитини своє «за замовчуванням»)
+  // Зміна source → предмет і книгу забуваємо, починаємо шлях з початку
+  const { childId, source, subjectId } = current;
   const value = useMemo<DashboardNavigationValue>(
     () => ({
       selectChild: (id) => navigate("child", { childId: id }),
-      selectSubject: (id) => navigate("subject", { childId, subjectId: id }),
-      selectBook: (id) => navigate("book", { childId, subjectId, bookId: id }),
+      selectSource: (src) => navigate("source", { childId, source: src }),
+      selectSubject: (id) =>
+        navigate("subject", { childId, source, subjectId: id }),
+      selectBook: (id) =>
+        navigate("book", { childId, source, subjectId, bookId: id }),
       refresh,
       isZonePending: (zone) =>
         isPending &&
@@ -89,7 +98,7 @@ export function DashboardNavigationProvider({
         ZONE_DIMMED_BY[zone].includes(pendingLevel),
       pendingLevel: isPending ? pendingLevel : null,
     }),
-    [navigate, refresh, childId, subjectId, isPending, pendingLevel],
+    [navigate, refresh, childId, source, subjectId, isPending, pendingLevel],
   );
 
   return (

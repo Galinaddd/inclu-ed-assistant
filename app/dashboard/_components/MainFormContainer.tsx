@@ -12,6 +12,7 @@ interface MainFormContainerProps {
   loadingTextFromR2: boolean;
   isGenerating: boolean;
   userRole: "teacher" | "family"; // ✨ Вчимо форму приймати динамічну роль з дашборду
+  schoolClass?: number | null; // для розміру дитячого тексту в результаті
   onSubmit: (data: {
     tab: ActiveTabType;
     text: string;
@@ -27,6 +28,7 @@ export default function MainFormContainer({
   loadingTextFromR2,
   isGenerating,
   userRole, // ✨ Деструктуризуємо роль
+  schoolClass,
   onSubmit,
   aiResponse,
   errorMessage,
@@ -59,9 +61,9 @@ export default function MainFormContainer({
       <FormTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {loadingTextFromR2 ? (
-        <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs font-bold text-muted-foreground/70 bg-slate-50/50 rounded-2xl border-2 border-dashed border-slate-200 animate-pulse">
+        <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs font-medium text-slate-600 bg-slate-50/50 rounded-2xl border-2 border-dashed border-slate-200">
           <Loader2 className="h-5 w-5 animate-spin text-sky-700" />
-          <span>Завантажуємо оригінальний текст підручника з R2...</span>
+          <span>Завантажуємо текст підручника...</span>
         </div>
       ) : (
         <FormContent
@@ -74,23 +76,27 @@ export default function MainFormContainer({
       )}
 
       {errorMessage && (
-        <div className="p-4 bg-red-50 border-2 border-red-200 text-red-800 text-xs font-bold rounded-xl text-left">
+        <div className="p-4 bg-red-50 border-2 border-red-200 text-red-800 text-xs font-medium rounded-xl text-left">
           ⚠️ {errorMessage}
         </div>
       )}
 
       {/* ✨ ВІЗУАЛІЗАЦІЯ РЕЗУЛЬТАТУ: Замість сирого div підключаємо розумні вкладки з посадкової */}
       {aiResponse && (
-        <AdaptedResultTabs aiResponse={aiResponse} userRole={userRole} />
+        <AdaptedResultTabs
+          aiResponse={aiResponse}
+          userRole={userRole}
+          schoolClass={schoolClass}
+        />
       )}
 
       <div className="pt-1 shrink-0">
         <button
           type="submit"
           disabled={isDisabled}
-          className={`w-full py-3.5 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer text-center flex items-center justify-center gap-2 active:scale-[0.99] ${
+          className={`w-full py-3.5 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer text-center flex items-center justify-center gap-2 active:scale-[0.99] ${
             isDisabled
-              ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+              ? "bg-slate-100 text-slate-600 border border-slate-200 cursor-not-allowed"
               : "bg-emerald-700 hover:bg-emerald-800 shadow-sm"
           }`}
         >

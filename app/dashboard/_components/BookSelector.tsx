@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { BookOpen } from "lucide-react";
 import { createClientConnection } from "@/app/utils/supabase/client"; // 🟢 Твій оригінальний робочий імпорт, який не викликає помилок
 // 🟢 Твій оригінальний робочий імпорт, який не викликає помилок:
 
@@ -76,9 +75,9 @@ export default function BookSelector({
 
   return (
     <div className="bg-card border-2 border-border p-5 rounded-3xl shadow-xs text-left w-full space-y-3 animate-in fade-in duration-200">
-      <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
-        📖 Підручники з предмету ({subjectName}):
-      </p>
+      <h2 className="text-sm font-bold text-slate-800">
+        <span aria-hidden>📖</span> Підручники з предмета «{subjectName}»
+      </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {books.map((book) => {
           const isBookActive = activeBook?.id === book.id;
@@ -91,9 +90,9 @@ export default function BookSelector({
               disabled={isProcessing}
               className={`p-3 rounded-2xl border-2 text-left transition-all flex items-center gap-4 focus:outline-hidden ${
                 isProcessing
-                  ? "bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-70"
+                  ? "bg-slate-50 border-slate-200 text-slate-600 cursor-not-allowed opacity-70"
                   : isBookActive
-                    ? "bg-amber-50 border-amber-400 text-slate-900 shadow-3xs font-black cursor-pointer scale-[1.01]"
+                    ? "bg-amber-50 border-amber-400 text-slate-900 shadow-3xs font-bold cursor-pointer scale-[1.01]"
                     : "bg-white border-slate-200 text-slate-700 hover:border-slate-300 cursor-pointer active:scale-98"
               }`}
             >
@@ -101,10 +100,10 @@ export default function BookSelector({
               <div
                 className={`w-12 h-16 rounded-xl shrink-0 flex flex-col justify-between p-1.5 shadow-xs border border-black/5 overflow-hidden ${getCoverBg(book.title)}`}
               >
-                <div className="text-[8px] font-black uppercase tracking-tighter line-clamp-2 leading-tight">
+                <div className="text-caption font-bold uppercase tracking-tighter line-clamp-2 leading-tight">
                   {book.title}
                 </div>
-                <div className="text-[6px] font-bold text-black/50 text-right uppercase">
+                <div className="text-[6px] font-medium text-black/50 text-right uppercase">
                   Книга
                 </div>
               </div>
@@ -112,22 +111,22 @@ export default function BookSelector({
               {/* Інформація */}
               <div className="truncate w-full space-y-0.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-black text-slate-950 truncate">
+                  <p className="text-xs font-bold text-slate-950 truncate">
                     {book.title}
                   </p>
                   {isProcessing && (
-                    <span className="text-[8px] font-black bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-sm shrink-0 animate-pulse">
+                    <span className="text-caption font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-sm shrink-0">
                       ОБРОБКА
                     </span>
                   )}
                 </div>
                 <p
-                  className={`text-[10px] font-bold ${isBookActive ? "text-amber-800/90" : "text-slate-400"}`}
+                  className={`text-caption font-medium ${isBookActive ? "text-amber-800/90" : "text-slate-600"}`}
                 >
                   {book.publisher || "Глобальний каталог"}
                 </p>
                 {book.publishing_year && (
-                  <p className="text-[9px] font-medium text-slate-400">
+                  <p className="text-caption font-medium text-slate-600">
                     Рік: {book.publishing_year}
                   </p>
                 )}
@@ -139,9 +138,9 @@ export default function BookSelector({
         <button
           type="button"
           onClick={() => setIsUploadOpen(true)}
-          className="p-3 min-h-22 rounded-2xl border-2 border-dashed border-slate-200 bg-white/40 hover:bg-white hover:border-slate-300 text-left transition-all cursor-pointer flex items-center gap-4 text-slate-500 font-black text-xs focus:outline-hidden active:scale-98"
+          className="p-3 min-h-22 rounded-2xl border-2 border-dashed border-slate-200 bg-white/40 hover:bg-white hover:border-slate-300 text-left transition-all cursor-pointer flex items-center gap-4 text-slate-600 font-bold text-xs focus:outline-hidden active:scale-98"
         >
-          <div className="w-12 h-16 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/50 flex items-center justify-center font-black text-lg text-slate-400 shrink-0">
+          <div className="w-12 h-16 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/50 flex items-center justify-center font-bold text-lg text-slate-600 shrink-0">
             +
           </div>
           <span>Додати новий підручник</span>

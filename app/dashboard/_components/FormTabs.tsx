@@ -15,13 +15,13 @@ export default function FormTabs({ activeTab, setActiveTab }: FormTabsProps) {
   const tabs = [
     {
       id: "text",
-      label: "Текст параграфа",
+      label: "Текст",
       icon: FileText,
       activeClass: "bg-sky-100 border-sky-400 text-sky-950", // Ніжне Небо
     },
     {
       id: "attachment",
-      label: "Фото або Документ",
+      label: "Фото або документ",
       icon: Image,
       activeClass: "bg-emerald-50 border-emerald-400 text-emerald-950", // Ніжний Смарагд
     },
@@ -35,7 +35,7 @@ export default function FormTabs({ activeTab, setActiveTab }: FormTabsProps) {
 
   return (
     <div
-      className="flex flex-wrap gap-2 border-b border-slate-100 pb-4 shrink-0"
+      className="grid grid-cols-3 gap-2 border-b border-slate-100 pb-4 shrink-0"
       role="tablist"
     >
       {tabs.map((tab) => {
@@ -45,17 +45,18 @@ export default function FormTabs({ activeTab, setActiveTab }: FormTabsProps) {
         return (
           <button
             key={tab.id}
+            type="button"
             role="tab"
             aria-selected={isActive}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all border-2 cursor-pointer active:scale-95 focus:outline-hidden ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl font-bold text-xs leading-tight transition-all border-2 cursor-pointer active:scale-95 focus:outline-hidden ${
               isActive
                 ? tab.activeClass // Рендеримо індивідуальний колір для кожної з трьох кнопок
                 : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"
             }`}
           >
             <Icon className="h-4 w-4 shrink-0" />
-            <span className="break-words whitespace-normal text-left">
+            <span className="break-words whitespace-normal text-center">
               {tab.label}
             </span>
           </button>

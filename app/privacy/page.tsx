@@ -19,18 +19,18 @@ export default function PrivacyPage() {
 
       <article className="bg-card border-2 border-border p-6 md:p-10 rounded-3xl shadow-xs space-y-6">
         <header className="space-y-1 text-center">
-          <h1 className="text-xl md:text-2xl font-black uppercase tracking-wide text-slate-900">
+          <h1 className="text-xl md:text-2xl font-bold uppercase tracking-wide text-slate-900">
             Політика конфіденційності
           </h1>
-          <p className="text-sm font-bold text-slate-700">
+          <p className="text-sm font-medium text-slate-700">
             вебсервісу IncluEdAssistant.ai
           </p>
-          <p className="text-xs font-bold text-slate-500">
+          <p className="text-xs font-medium text-slate-600">
             Редакція від {PRIVACY_UPDATED_AT}
           </p>
         </header>
 
-        <p className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 text-sm font-bold leading-relaxed text-emerald-950">
+        <p className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 text-sm font-medium leading-relaxed text-emerald-950">
           Коротко: ми збираємо лише ті дані, що необхідні для адаптації
           навчальних матеріалів, не продаємо їх і не використовуємо для
           реклами. Відомості про дитину в Сервісі доступні лише вам. Зараз

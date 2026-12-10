@@ -17,7 +17,7 @@ export default function NewsBell() {
     <Link
       href="/news"
       aria-label={hasUnread ? "Що нового — є нові новини" : "Що нового"}
-      className="relative inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-chrome-line bg-card px-3 text-xs font-black text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:text-slate-900"
+      className="relative inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-chrome-line bg-card px-3 text-xs font-bold text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:text-slate-900"
     >
       <Bell className="h-4 w-4" aria-hidden="true" />
       <span className="hidden sm:inline">Що нового</span>

@@ -38,23 +38,23 @@ export default function ChildrenPanel({
   };
 
   return (
-    <div className="lg:col-span-4 flex flex-col gap-4 w-full">
+    <div className="zone-panel lg:col-span-4 flex flex-col gap-4 w-full">
       <div className="bg-card border-2 border-border p-5 rounded-3xl shadow-xs text-left w-full">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="font-black text-base text-foreground flex items-center gap-2">
-            🧠 Налаштування ШІ-адаптації
+          <h2 className="font-bold text-sm text-foreground flex items-center gap-2">
+            <span aria-hidden>⚙️</span> Налаштування ШІ-адаптації
           </h2>
           <button
             type="button"
             onClick={() => setIsAdding(true)}
             disabled={limitReached}
-            className="text-[11px] font-black bg-secondary hover:bg-secondary/80 text-foreground px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="text-caption font-bold bg-secondary hover:bg-secondary/80 text-foreground px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             + Додати
           </button>
         </div>
         {limitReached && (
-          <p className="-mt-2 mb-3 text-[11px] font-bold text-muted-foreground/70">
+          <p className="-mt-2 mb-3 text-caption font-medium text-slate-600">
             Ліміт: {PARENT_CHILDREN_LIMIT} дитини. Щоб додати нову, видаліть
             одну з карток.
           </p>
@@ -89,7 +89,7 @@ export default function ChildrenPanel({
             })}
           </div>
         ) : (
-          <div className="text-center py-6 text-xs font-bold text-muted-foreground/60">
+          <div className="text-center py-6 text-xs font-medium text-slate-600">
             Немає доданих профілів дітей.
           </div>
         )}

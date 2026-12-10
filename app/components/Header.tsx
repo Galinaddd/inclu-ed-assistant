@@ -43,7 +43,7 @@ export default async function Header() {
   return (
     // Та сама кремова смуга й лінія, що й у підвалі (Footer.tsx) — шапка і підвал у парі
     <header
-      className="w-full border-b-2 border-chrome-line bg-chrome relative z-50"
+      className="zone-header w-full border-b-2 border-chrome-line bg-chrome relative z-50"
       role="banner"
     >
       <div className="max-w-6xl mx-auto px-4 md:px-6 py-4 flex justify-between items-center w-full">
@@ -54,7 +54,7 @@ export default async function Header() {
           <NewsBell />
 
           {/* 🌟 БОНУСНА ПЛАШКА: Тепер виводить реальну цифру creditsLeft з бази */}
-          <span className="hidden lg:inline-flex items-center gap-1.5 px-4 py-1.5 bg-amber-100 border-2 border-amber-400 rounded-full text-xs font-bold text-amber-950 shadow-xs">
+          <span className="hidden lg:inline-flex items-center gap-1.5 px-4 py-1.5 bg-amber-100 border-2 border-amber-400 rounded-full text-xs font-medium text-amber-950 shadow-xs">
             <span aria-hidden="true">🎁</span>{" "}
             {isUserLoggedIn
               ? `Залишилось: ${creditsLeft} спроб`

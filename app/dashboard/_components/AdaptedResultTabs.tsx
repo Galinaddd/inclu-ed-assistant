@@ -3,10 +3,12 @@
 import React, { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ReactMarkdown from "react-markdown";
+import { getChildTextClass } from "./childTextSize";
 
 interface AdaptedResultTabsProps {
   aiResponse: string;
   userRole: "teacher" | "family";
+  schoolClass?: number | null; // розмір дитячого тексту залежить від класу
 }
 
 // 🛠️ Допоміжна функція для вирізання контенту між технічними тегами ШІ
@@ -18,10 +20,10 @@ function extractTagContent(text: string, tagName: string): string {
 
 // 🧱 Функція-парсер, яка малює твою кольорову сітку карток і чистить зірочки **
 // 🧱 ВИПРАВЛЕНА ФУНКЦІЯ: автоматично розтягує 3 картки на всю ширину екрана
-function renderStepCards(rawStepsText: string) {
+function renderStepCards(rawStepsText: string, childText: string) {
   if (!rawStepsText)
     return (
-      <p className="text-xs text-slate-400">Покрокові інструкції відсутні.</p>
+      <p className="text-xs text-slate-600">Покрокові інструкції відсутні.</p>
     );
 
   const lines = rawStepsText
@@ -78,7 +80,7 @@ function renderStepCards(rawStepsText: string) {
       : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
 
   return (
-    <div className={`grid ${gridColsClass} gap-4 w-full text-left`}>
+    <div className={`font-child grid ${gridColsClass} gap-4 w-full text-left`}>
       {steps.map((stepText, index) => {
         const style = cardStyles[index % cardStyles.length];
 
@@ -88,7 +90,7 @@ function renderStepCards(rawStepsText: string) {
             : stepText.length;
         const heading = stepText
           .substring(0, sentenceEnd)
-          .replace(/[.:*]+\$/, "")
+          .replace(/[.:*]+$/, "")
           .trim();
         const description = stepText.substring(sentenceEnd).trim();
 
@@ -101,12 +103,12 @@ function renderStepCards(rawStepsText: string) {
               <span className="text-2xl" aria-hidden="true">
                 {style.icon}
               </span>
-              <h4 className={`font-black ${style.text} text-sm mt-2 mb-1`}>
+              <h4 className={`font-bold ${style.text} ${childText} mt-2 mb-1`}>
                 {heading}
               </h4>
             </div>
             {description && (
-              <p className="text-xs font-medium text-slate-700 mt-1 leading-relaxed">
+              <p className={`${childText} font-medium text-slate-700 mt-1`}>
                 {description}
               </p>
             )}
@@ -120,7 +122,9 @@ function renderStepCards(rawStepsText: string) {
 export default function AdaptedResultTabs({
   aiResponse,
   userRole,
+  schoolClass,
 }: AdaptedResultTabsProps) {
+  const childText = getChildTextClass(schoolClass);
   const isTeacher = userRole === "teacher";
   const defaultTab = isTeacher ? "notes" : "simple";
   const [currentTab, setCurrentTab] = useState(defaultTab);
@@ -152,14 +156,14 @@ export default function AdaptedResultTabs({
       >
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 border-b-2 border-slate-100 pb-4 w-full">
           <div>
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-700 bg-emerald-100 px-3 py-1 rounded-md">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-100 px-3 py-1 rounded-md">
               ✨ Результат інклюзивної адаптації
             </span>
           </div>
 
           {/* ПАНЕЛЬ КНОПОК ПРЕМІУМ-ДИЗАЙНУ */}
-          <div className="w-full xl:w-auto overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-            <TabsList className="bg-[#FAF9F6] p-1.5 rounded-2xl border-2 border-slate-200 min-w-[500px] sm:min-w-0 flex w-full h-auto gap-1">
+          <div className="w-full xl:w-auto">
+            <TabsList className="bg-[#FAF9F6] p-1.5 rounded-2xl border-2 border-slate-200 flex flex-wrap w-full h-auto gap-1">
               {isTeacher ? (
                 <>
                   <TabsTrigger
@@ -171,7 +175,7 @@ export default function AdaptedResultTabs({
                         currentTab === "notes" ? "#38BDF8" : "transparent",
                       color: currentTab === "notes" ? "#0369A1" : "#475569",
                     }}
-                    className="flex-1 text-center py-2.5 text-xs md:text-sm font-black rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
+                    className="flex-1 text-center px-3 py-2.5 text-xs whitespace-nowrap font-bold rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
                   >
                     📋 Конспект уроку
                   </TabsTrigger>
@@ -184,7 +188,7 @@ export default function AdaptedResultTabs({
                         currentTab === "exercises" ? "#34A853" : "transparent",
                       color: currentTab === "exercises" ? "#137333" : "#475569",
                     }}
-                    className="flex-1 text-center py-2.5 text-xs md:text-sm font-black rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
+                    className="flex-1 text-center px-3 py-2.5 text-xs whitespace-nowrap font-bold rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
                   >
                     🧱 Практичні вправи
                   </TabsTrigger>
@@ -197,7 +201,7 @@ export default function AdaptedResultTabs({
                         currentTab === "criteria" ? "#F59E0B" : "transparent",
                       color: currentTab === "criteria" ? "#B45309" : "#475569",
                     }}
-                    className="flex-1 text-center py-2.5 text-xs md:text-sm font-black rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
+                    className="flex-1 text-center px-3 py-2.5 text-xs whitespace-nowrap font-bold rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
                   >
                     📝 Оцінювання ІПР
                   </TabsTrigger>
@@ -213,7 +217,7 @@ export default function AdaptedResultTabs({
                         currentTab === "simple" ? "#38BDF8" : "transparent",
                       color: currentTab === "simple" ? "#0369A1" : "#475569",
                     }}
-                    className="flex-1 text-center py-2.5 text-xs md:text-sm font-black rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
+                    className="flex-1 text-center px-3 py-2.5 text-xs whitespace-nowrap font-bold rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
                   >
                     📋 Спрощений текст
                   </TabsTrigger>
@@ -227,7 +231,7 @@ export default function AdaptedResultTabs({
                         currentTab === "steps" ? "#34A853" : "transparent",
                       color: currentTab === "steps" ? "#137333" : "#475569",
                     }}
-                    className="flex-1 text-center py-2.5 text-xs md:text-sm font-black rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
+                    className="flex-1 text-center px-3 py-2.5 text-xs whitespace-nowrap font-bold rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
                   >
                     🧱 Покрокові картки
                   </TabsTrigger>
@@ -241,7 +245,7 @@ export default function AdaptedResultTabs({
                         currentTab === "story" ? "#F59E0B" : "transparent",
                       color: currentTab === "story" ? "#B45309" : "#475569",
                     }}
-                    className="flex-1 text-center py-2.5 text-xs md:text-sm font-black rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
+                    className="flex-1 text-center px-3 py-2.5 text-xs whitespace-nowrap font-bold rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
                   >
                     ✨ Казка-метафора
                   </TabsTrigger>
@@ -255,7 +259,7 @@ export default function AdaptedResultTabs({
                         currentTab === "parents" ? "#CD853F" : "transparent",
                       color: currentTab === "parents" ? "#8B4513" : "#475569",
                     }}
-                    className="flex-1 text-center py-2.5 text-xs md:text-sm font-black rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
+                    className="flex-1 text-center px-3 py-2.5 text-xs whitespace-nowrap font-bold rounded-xl transition-all border-2 cursor-pointer focus:outline-hidden active:scale-95"
                   >
                     💡 Поради батькам
                   </TabsTrigger>
@@ -304,7 +308,7 @@ export default function AdaptedResultTabs({
                 value="simple"
                 className="focus-visible:outline-none max-w-none"
               >
-                <div className="text-sm font-medium text-slate-800 leading-relaxed space-y-3">
+                <div className={`font-child max-w-prose ${childText} font-medium text-slate-800 space-y-3`}>
                   <ReactMarkdown>{childSimple || fallbackText}</ReactMarkdown>
                 </div>
               </TabsContent>
@@ -313,14 +317,16 @@ export default function AdaptedResultTabs({
                 value="steps"
                 className="focus-visible:outline-none w-full"
               >
-                {renderStepCards(childStepsText)}
+                {renderStepCards(childStepsText, childText)}
               </TabsContent>
 
               <TabsContent value="story" className="focus-visible:outline-none">
-                <div className="p-5 bg-amber-50/50 border-2 border-amber-200 rounded-2xl text-sm font-medium text-slate-800 leading-relaxed space-y-3">
+                <div className={`p-5 bg-amber-50/50 border-2 border-amber-200 rounded-2xl font-child ${childText} font-medium text-slate-800 space-y-3`}>
+                  <div className="max-w-prose">
                   <ReactMarkdown>
                     {childStory || "Ігрова казка не згенерована ШІ."}
                   </ReactMarkdown>
+                  </div>
                 </div>
               </TabsContent>
 

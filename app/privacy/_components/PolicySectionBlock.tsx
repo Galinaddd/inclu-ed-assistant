@@ -6,7 +6,7 @@ const textClass = "text-sm leading-relaxed text-slate-800 text-justify";
 export default function PolicySectionBlock({ section }: { section: PolicySection }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-base font-black text-slate-900">{section.title}</h2>
+      <h2 className="text-base font-bold text-slate-900">{section.title}</h2>
 
       {section.paragraphs?.map((text) => (
         <p key={text} className={textClass}>

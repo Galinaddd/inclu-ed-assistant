@@ -100,7 +100,7 @@ export default function OnboardingPage() {
 
       {(errorMessage || refsError) && (
         <div
-          className="w-full max-w-xl mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-bold text-left animate-in fade-in"
+          className="w-full max-w-xl mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-medium text-left animate-in fade-in"
           role="alert"
         >
           ⚠️ {errorMessage || refsError}

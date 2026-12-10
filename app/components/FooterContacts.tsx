@@ -17,7 +17,7 @@ const CHANNEL_ICONS = {
 const itemClass = "flex items-center gap-2";
 
 const linkClass =
-  "font-black text-emerald-800 underline underline-offset-4 hover:text-emerald-950 transition-colors";
+  "font-bold text-emerald-800 underline underline-offset-4 hover:text-emerald-950 transition-colors";
 
 // Блок підвалу «Контакти»: пошта + канали новин (Telegram, Viber, Facebook).
 // Канал, який ще не створено (isLive: false), позначається «— скоро».
@@ -32,7 +32,7 @@ export default function FooterContacts({
         <span aria-hidden="true">📬</span> Контакти
       </h2>
 
-      <ul className="flex flex-col gap-1.5 text-xs font-bold text-slate-600">
+      <ul className="flex flex-col gap-1.5 text-xs font-medium text-slate-600">
         <li className={itemClass}>
           <Mail
             className="h-4 w-4 shrink-0 text-slate-600"
@@ -61,7 +61,7 @@ export default function FooterContacts({
                   {PRODUCT_NAME}
                 </a>
                 {!channel.isLive && (
-                  <span className="text-slate-500"> — скоро</span>
+                  <span className="text-slate-600"> — скоро</span>
                 )}
               </span>
             </li>
@@ -70,7 +70,7 @@ export default function FooterContacts({
       </ul>
 
       {isLoggedIn && (
-        <p className="mt-2 text-xs font-bold leading-relaxed text-slate-600">
+        <p className="mt-2 text-xs font-medium leading-relaxed text-slate-600">
           Ідеї щодо нових функцій зручно надсилати через форму поруч.
         </p>
       )}

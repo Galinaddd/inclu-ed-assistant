@@ -42,7 +42,7 @@ export default function AuthZone() {
         variant="outline"
         onClick={() => setShowEmailForm(!showEmailForm)}
         aria-expanded={showEmailForm}
-        className="w-24 py-2 bg-white border-2 border-slate-800 text-sm font-bold rounded-xl shadow-xs text-slate-800 hover:bg-slate-100 transition-all cursor-pointer text-center justify-center flex shrink-0"
+        className="w-24 py-2 bg-white border-2 border-slate-800 text-sm font-medium rounded-xl shadow-xs text-slate-800 hover:bg-slate-100 transition-all cursor-pointer text-center justify-center flex shrink-0"
       >
         {showEmailForm ? "Закрити" : "Увійти"}
       </Button>
@@ -62,7 +62,7 @@ export default function AuthZone() {
               />
             </div>
 
-            <div className="my-3 text-center text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <div className="my-3 text-center text-caption font-medium tracking-wider text-slate-600 uppercase">
               або через email
             </div>
 
@@ -71,7 +71,7 @@ export default function AuthZone() {
               className="space-y-3 w-full flex flex-col"
             >
               <div className="w-full text-left">
-                <label className="block text-[11px] font-bold text-slate-400 mb-1 pl-1">
+                <label className="block text-caption font-medium text-slate-600 mb-1 pl-1">
                   Електронна пошта
                 </label>
                 <input
@@ -79,12 +79,12 @@ export default function AuthZone() {
                   placeholder="galkozavrik125@mail.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full p-2.5 bg-blue-50/40 border border-blue-100 rounded-xl text-xs text-slate-700 outline-none focus:border-emerald-600"
+                  className="w-full p-2.5 bg-blue-50/40 border-2 border-slate-500 rounded-xl text-xs text-slate-700 outline-none focus:border-emerald-600"
                 />
               </div>
 
               <div className="w-full text-left">
-                <label className="block text-[11px] font-bold text-slate-400 mb-1 pl-1">
+                <label className="block text-caption font-medium text-slate-600 mb-1 pl-1">
                   Пароль
                 </label>
                 <input
@@ -92,21 +92,21 @@ export default function AuthZone() {
                   placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full p-2.5 bg-blue-50/40 border border-blue-100 rounded-xl text-xs text-slate-700 outline-none focus:border-emerald-600"
+                  className="w-full p-2.5 bg-blue-50/40 border-2 border-slate-500 rounded-xl text-xs text-slate-700 outline-none focus:border-emerald-600"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 bg-[#007f5f] hover:bg-[#00644b] text-white text-xs font-bold rounded-full transition-all shadow-md mt-2 cursor-pointer text-center justify-center flex"
+                className="w-full py-2.5 bg-[#007f5f] hover:bg-[#00644b] text-white text-xs font-medium rounded-full transition-all shadow-md mt-2 cursor-pointer text-center justify-center flex"
               >
                 {loading ? "Вхід..." : "Продовжити"}
               </button>
             </form>
 
-            <div className="mt-4 text-[10px] font-bold text-slate-400 flex items-center gap-1 justify-center w-full">
-              <span>🧠</span> Neurodiversity-friendly UX
+            <div className="mt-4 text-caption font-medium text-slate-600 flex items-center gap-1 justify-center w-full">
+              Neurodiversity-friendly UX
             </div>
           </div>
         </>

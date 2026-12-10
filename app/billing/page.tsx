@@ -30,29 +30,29 @@ export default async function BillingPage() {
     <main className="max-w-2xl mx-auto px-4 md:px-6 py-4 space-y-5 text-left">
       <Link
         href="/dashboard"
-        className="inline-block text-xs font-black text-slate-500 hover:text-slate-800 transition"
+        className="inline-block text-xs font-bold text-slate-600 hover:text-slate-800 transition"
       >
         ← До кабінету
       </Link>
 
-      <h1 className="text-2xl font-black text-slate-900">
+      <h1 className="text-2xl font-bold text-slate-900">
         💳 Тарифи та кредити
       </h1>
 
       <section className="bg-card border-2 border-border p-5 md:p-6 rounded-3xl shadow-xs">
-        <p className="text-sm font-black text-slate-500">Ваш баланс</p>
-        <p className="mt-1 text-3xl font-black text-slate-900">
+        <p className="text-sm font-bold text-slate-600">Ваш баланс</p>
+        <p className="mt-1 text-3xl font-bold text-slate-900">
           🎁 {profile?.ai_credits_left ?? 0} спроб
         </p>
       </section>
 
       <section className="bg-card border-2 border-border p-5 md:p-6 rounded-3xl shadow-xs">
-        <h2 className="mb-3 text-base font-black text-slate-900">
+        <h2 className="mb-3 text-base font-bold text-slate-900">
           Як працюють кредити
         </h2>
         <ul className="space-y-2">
           {HOW_IT_WORKS.map((item) => (
-            <li key={item.text} className="flex gap-2 text-sm font-bold text-slate-700">
+            <li key={item.text} className="flex gap-2 text-sm font-medium text-slate-700">
               <span aria-hidden="true">{item.icon}</span>
               {item.text}
             </li>
@@ -61,10 +61,10 @@ export default async function BillingPage() {
       </section>
 
       <section className="rounded-3xl border-2 border-dashed border-emerald-300 bg-emerald-50 p-5 md:p-6 text-center">
-        <p className="text-base font-black text-emerald-950">
+        <p className="text-base font-bold text-emerald-950">
           🌱 Пакети кредитів з&apos;являться найближчим часом
         </p>
-        <p className="mt-1 text-xs font-bold text-emerald-900">
+        <p className="mt-1 text-xs font-medium text-emerald-900">
           Зараз ми готуємо зручні тарифи для батьків і вчителів.
         </p>
       </section>

@@ -51,13 +51,13 @@ export default function RoleForm({
 
         {/* Заголовки */}
         <div className="space-y-2">
-          <span className="inline-block text-[10px] font-black uppercase tracking-widest text-emerald-800 bg-emerald-50 px-3 py-1 rounded-md">
+          <span className="inline-block text-caption font-bold uppercase tracking-widest text-emerald-800 bg-emerald-50 px-3 py-1 rounded-md">
             Крок 1. Ваша роль
           </span>
-          <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
             Хто буде використовувати ШІ?
           </h1>
-          <p className="text-xs text-slate-400 font-medium max-w-xs mx-auto leading-tight">
+          <p className="text-xs text-slate-600 font-medium max-w-xs mx-auto leading-tight">
             Оберіть свій профіль, щоб асистент підлаштував правильний тон
             спілкування та документи.
           </p>
@@ -105,17 +105,17 @@ export default function RoleForm({
                           >
                             👩‍🏫
                           </span>
-                          <h3 className="font-black text-slate-900 text-sm mt-2 tracking-tight">
+                          <h3 className="font-bold text-slate-900 text-sm mt-2 tracking-tight">
                             Я — Педагог / Асистент
                           </h3>
-                          <p className="text-[10px] text-slate-400 font-medium leading-tight mt-1 normal-case">
+                          <p className="text-caption text-slate-600 font-medium leading-tight mt-1 normal-case">
                             Робота за стандартами МОН, економія часу на
                             генерації звітів та блоків для ІПР.
                           </p>
                         </div>
 
                         {field.value === "teacher" && (
-                          <span className="text-[9px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded-md absolute bottom-3 right-4">
+                          <span className="text-caption font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded-md absolute bottom-3 right-4">
                             ✓ Обрано
                           </span>
                         )}
@@ -123,7 +123,7 @@ export default function RoleForm({
                     </Card>
                   </Button>
 
-                  {/* 🏡 Варіант: Родина */}
+                  {/* 🏠 Варіант: Родина */}
                   <Button
                     type="button"
                     variant="ghost"
@@ -150,17 +150,17 @@ export default function RoleForm({
                           >
                             🏡
                           </span>
-                          <h3 className="font-black text-slate-900 text-sm mt-2 tracking-tight">
+                          <h3 className="font-bold text-slate-900 text-sm mt-2 tracking-tight">
                             Я — з Родини (Батьки)
                           </h3>
-                          <p className="text-[10px] text-slate-400 font-medium leading-tight mt-1 normal-case">
+                          <p className="text-caption text-slate-600 font-medium leading-tight mt-1 normal-case">
                             Домашній розбір тем без сліз та стресу у вигляді
                             казок, квестів та історій.
                           </p>
                         </div>
 
                         {field.value === "parent" && (
-                          <span className="text-[9px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded-md absolute bottom-3 right-4">
+                          <span className="text-caption font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded-md absolute bottom-3 right-4">
                             ✓ Обрано
                           </span>
                         )}
@@ -169,7 +169,7 @@ export default function RoleForm({
                   </Button>
                 </div>
               </FormControl>
-              <FormMessage className="text-xs font-bold text-rose-600 text-left pt-1" />
+              <FormMessage className="text-xs font-medium text-rose-600 text-left pt-1" />
             </FormItem>
           )}
         />
@@ -178,7 +178,7 @@ export default function RoleForm({
         <div className="pt-2 w-full">
           <Button
             type="submit"
-            className="w-full py-6 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black uppercase tracking-wider rounded-xl shadow-sm hover:shadow transition active:scale-[0.98]"
+            className="w-full py-6 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm hover:shadow transition active:scale-[0.98]"
           >
             Продовжити
           </Button>

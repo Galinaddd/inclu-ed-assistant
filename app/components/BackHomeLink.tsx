@@ -5,7 +5,7 @@ export default function BackHomeLink() {
   return (
     <Link
       href="/"
-      className="inline-block text-xs font-black text-slate-500 hover:text-slate-800 transition"
+      className="inline-block text-xs font-bold text-slate-600 hover:text-slate-800 transition"
     >
       ← На головну
     </Link>
