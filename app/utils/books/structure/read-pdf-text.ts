@@ -2,6 +2,7 @@
 // дістаємо рядки сторінки й числа біля країв (номер сторінки з книги).
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import type { PageLines } from "./types";
+import { getPdfjs } from "../get-pdfjs";
 
 // Частка висоти сторінки зверху й знизу, де шукаємо номер сторінки
 const EDGE_ZONE = 0.1;
@@ -14,13 +15,7 @@ interface PositionedText {
 }
 
 export async function openPdf(data: ArrayBuffer): Promise<PDFDocumentProxy> {
-  const pdfjs = await import("pdfjs-dist");
-  if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-      "pdfjs-dist/build/pdf.worker.min.mjs",
-      import.meta.url,
-    ).toString();
-  }
+  const pdfjs = await getPdfjs();
   // Копія буфера: pdf.js забирає його у воркер, а файл ще потрібен для R2
   return pdfjs.getDocument({ data: new Uint8Array(data.slice(0)) }).promise;
 }

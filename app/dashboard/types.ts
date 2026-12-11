@@ -41,6 +41,7 @@ export interface BookData {
   parent_book_id?: string | null;
   cover_url?: string | null; // ключ обкладинки в R2 (books/covers/…)
   cover_src?: string | null; // тимчасове посилання для <img>; null — обкладинки немає
+  file_hash?: string | null; // SHA-256 файлу = ім'я PDF у R2 (books/source-pdf/{hash}.pdf)
   // Зміст (у книги-посилання — зміст батьківської); null — ще не побудовано
   book_structure: BookStructure | null;
 }

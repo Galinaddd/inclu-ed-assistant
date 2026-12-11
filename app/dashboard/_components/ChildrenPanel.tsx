@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useVisibleCardsHeight } from "../_hooks/useVisibleCardsHeight";
 import ChildCard from "./ChildCard";
 import ChildCardActions from "./ChildCardActions";
 import ChildFormModal from "./ChildFormModal";
@@ -26,6 +27,8 @@ export default function ChildrenPanel({
   const [editingChild, setEditingChild] = useState<ChildProfile | null>(null);
   const [deletingChild, setDeletingChild] = useState<ChildProfile | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const listHeight = useVisibleCardsHeight(listRef, childrenList.length);
 
   // Ліміт дітей діє лише для батьків
   const limitReached =
@@ -61,7 +64,12 @@ export default function ChildrenPanel({
         )}
 
         {childrenList.length > 0 ? (
-          <div className="flex flex-row lg:flex-col gap-3 overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto pb-3 lg:pb-0 max-h-none lg:max-w-none lg:max-h-[500px] snap-x snap-mandatory pr-1 scrollbar-thin">
+          // Комп'ютер: видно рівно 4 цілі картки, решта — прокруткою (смуга видима завжди)
+          <div
+            ref={listRef}
+            style={listHeight ? { maxHeight: listHeight } : undefined}
+            className="flex flex-row lg:flex-col gap-3 overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto pb-3 lg:pb-0 max-h-none lg:max-w-none snap-x snap-mandatory pr-1 scrollbar-visible"
+          >
             {childrenList.map((child) => {
               const isActive = activeChildId === child.id;
               return (
