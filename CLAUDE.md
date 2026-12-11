@@ -51,6 +51,8 @@ IncluEdAssistant.ai — веб-додаток (Mobile-First, Neurodiversity-frie
 • Користувачі та Діти:
 • public.profiles: id, full_name, role ('teacher' | 'parent'), ai_credits_left (старт: 5 кредитів).
 	• Стартові 5 кредитів ставить ЛИШЕ тригер-функція public.handle_new_user при реєстрації (у credit_transactions_log вона не пише). Код застосунку кредитів не нараховує: поповнення — тільки через розділ оплат (Крок 4).
+	• ✅ Списання (11.12.2026): adaptMaterialAction бере користувача із серверної сесії (не з браузера), за 0 кредитів ШІ не викликає, 1 кредит знімає лише після успішної відповіді ШІ (app/utils/supabase/credits.ts: hasCredits, spendOneCredit — оновлення «лише якщо баланс не змінився»). У credit_transactions_log поки не пишемо.
+	• createAdminServerConnection() (app/utils/supabase/server.ts) — чистий клієнт зі службовим ключем БЕЗ cookie людини (з cookie він ходив у базу від імені людини, і RLS тихо не давав змінювати рядки — так не записувався зміст книги). Хто людина — лише через createServerConnection().
 • public.children_profiles: id, user_id, child_name, child_profile (код діагнозу), support_level (1–5), child_age (5–18), school_class (1–11), program_id, is_own_child (boolean, default false — «рідна дитина вчителя»). Ліміт дітей: батьки — максимум 3 (PARENT_CHILDREN_LIMIT, перевіряє сервер у createChildAction), вчитель — без ліміту.
 • Довідники МОН / НУШ:
 • public.ref_diagnosis_groups (id, title, sort_order)

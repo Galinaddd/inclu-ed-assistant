@@ -3,8 +3,10 @@
 // Записуємо лише якщо змісту ще немає — чужий браузер не перезапише готовий.
 // Книга-посилання (parent_book_id) власного змісту не має: бере батьківський.
 
-import { createClient } from "@supabase/supabase-js";
-import { createServerConnection } from "@/app/utils/supabase/server";
+import {
+  createAdminServerConnection,
+  createServerConnection,
+} from "@/app/utils/supabase/server";
 import { isBookStructure } from "@/app/utils/books/structure/types";
 
 const MAX_ITEMS = 500;
@@ -40,14 +42,8 @@ export async function saveBookStructureAction(
     })),
   };
 
-  // Таблиця books змінюється лише з сервера. Саме чистий адмінський клієнт, як в
-  // upload/route.ts: createAdminServerConnection бере cookie людини й ходить
-  // у базу від її імені — тоді RLS тихо не дає змінити жодного рядка.
-  const admin = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } },
-  );
+  // Таблиця books змінюється лише з сервера — адмінським клієнтом (без cookie людини)
+  const admin = await createAdminServerConnection();
   const { data, error } = await admin
     .from("books")
     .update({ book_structure: clean })
