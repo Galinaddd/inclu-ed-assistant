@@ -12,8 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Відкладений код (Llama тощо) — не перевіряємо
-    "_unused/**",
   ]),
 ]);
 

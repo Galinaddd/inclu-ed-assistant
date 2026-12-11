@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { adaptMaterialAction } from "../actions";
 import { NO_SUBJECT } from "@/app/utils/ai/prompt-templates";
 import type {
@@ -18,6 +19,7 @@ interface AdaptationContext {
 
 // Стан і запуск ШІ-адаптації матеріалу
 export function useAdaptation() {
+  const router = useRouter();
   const [, startTransition] = useTransition();
   const [aiResponse, setAiResponse] = useState<string>("");
   const [aiErrorMessage, setAiErrorMessage] = useState<string | null>(null);
@@ -39,7 +41,6 @@ export function useAdaptation() {
 
         const result = await adaptMaterialAction({
           text: formData.tab === "text" ? formData.text : `[Файл завантажено]`,
-          userId: activeChild.user_id,
           userRole: userRole,
           subjectName: activeSubject
             ? activeSubject.subject_name
@@ -47,7 +48,6 @@ export function useAdaptation() {
           contentType: formData.tab as "text" | "attachment" | "test",
           clientChildData: {
             id: activeChild.id,
-            child_name: activeChild.child_name,
             school_class: activeChild.school_class || 1,
             support_level: activeChild.support_level || 1,
             child_age: activeChild.child_age || 7,
@@ -58,6 +58,7 @@ export function useAdaptation() {
 
         if (result.success && result.aiText) {
           setAiResponse(result.aiText);
+          router.refresh(); // новий баланс кредитів у шапці
         } else {
           setAiErrorMessage(
             result.error || "Сталася помилка під час генерації ШІ.",

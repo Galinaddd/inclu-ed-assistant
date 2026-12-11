@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-// Скелетон блоку вибору підручника (поки книги вантажаться)
+// Скелетон полиці підручників (поки книги вантажаться): повторює BookSelector — один ряд
 export default function BookSelectorSkeleton() {
   return (
     <div
@@ -9,19 +9,18 @@ export default function BookSelectorSkeleton() {
       aria-label="Завантажуємо підручники"
     >
       <Skeleton className="h-3 w-56" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="flex gap-3 overflow-hidden">
         {[0, 1].map((i) => (
           <div
             key={i}
-            className="p-3 rounded-2xl border-2 border-slate-100 flex items-center gap-4"
+            className="w-36 sm:w-40 shrink-0 p-3 rounded-2xl border-2 border-slate-100 flex flex-col items-center gap-2"
           >
             {/* Обкладинка */}
-            <Skeleton className="w-12 h-16 rounded-xl shrink-0" />
-            {/* Назва, видавництво, рік */}
-            <div className="w-full space-y-2">
-              <Skeleton className="h-3 w-3/4" />
-              <Skeleton className="h-2.5 w-1/2" />
-              <Skeleton className="h-2 w-1/4" />
+            <Skeleton className="w-full aspect-[1/1.414] rounded-xl shrink-0" />
+            {/* Назва */}
+            <div className="w-full space-y-1.5">
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-2/3" />
             </div>
           </div>
         ))}

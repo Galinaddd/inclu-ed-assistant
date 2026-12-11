@@ -1,24 +1,14 @@
-import { Andika, Nunito } from "next/font/google";
+// Шрифти лежать у проєкті (пакети Fontsource, ліцензія SIL OFL), а не тягнуться
+// з Google: next/font/google у Turbopack на Windows ламав збірку і гальмував dev.
+// Браузер вантажить лише потрібні літери (unicode-range у CSS пакетів).
+// Nunito (змінна жирність): повна кирилиця, м'які округлі літери — кабінет.
+import "@fontsource-variable/nunito/wght.css";
+// Andika (SIL): для дітей, які вчаться читати, — дитячий контент (font-child).
+import "@fontsource/andika/400.css";
+import "@fontsource/andika/700.css";
 import "./globals.css";
 import Header from "./components/Header"; // 🌟 Імпортуємо шапку сюди
 import Footer from "./components/Footer";
-console.log("layout  is working");
-
-// Nunito: повна кирилиця (у Plus Jakarta Sans її не було — текст падав
-// у системний шрифт), м'які округлі літери, жирність до 900
-const nunito = Nunito({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-nunito",
-});
-
-// Andika (SIL): шрифт для дітей, які вчаться читати — прості, чітко різні
-// літери, повна кирилиця. Для дитячого контенту (клас font-child).
-const andika = Andika({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "700"],
-  variable: "--font-andika",
-});
 
 export default function RootLayout({
   children,
@@ -26,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="uk" className={`${nunito.variable} ${andika.variable}`}>
+    <html lang="uk">
       <body className="font-sans antialiased min-h-screen bg-[#FAF9F6] flex flex-col">
         {/* <AuthRedirectProvider> */}
         {/* 🌟 ВСТАВЛЯЄМО ШАПКУ В ЛЕЙАУТ: тепер вона головна на всьому сайті */}

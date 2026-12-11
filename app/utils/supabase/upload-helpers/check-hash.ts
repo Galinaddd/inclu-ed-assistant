@@ -22,7 +22,7 @@ export async function checkFileHashOnly(
   const { data: existingBooks, error: searchError } = await supabase
     .from("books")
     .select(
-      "id, title, publisher, publishing_year, parent_book_id, program_id, subject_id",
+      "id, title, publisher, publishing_year, parent_book_id, program_id, subject_id, cover_url",
     )
     .eq("file_hash", params.fileHash);
 
@@ -51,6 +51,7 @@ export async function checkFileHashOnly(
       title: firstBook.title,
       publisher: firstBook.publisher,
       publishing_year: firstBook.publishing_year,
+      cover_url: firstBook.cover_url, // та сама книга — та сама обкладинка
       subject_id: params.subjectId,
       school_class: params.schoolClass,
       program_id: params.programId,

@@ -8,7 +8,6 @@ import ExampleSection from "./components/ExampleSection";
 
 import { handleGoogleAuthClick } from "./utils/auth/authService";
 
-console.log("app/page is working");
 
 export default function LandingPage() {
   return (

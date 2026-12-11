@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
 /**
@@ -30,30 +31,15 @@ export async function createServerConnection() {
 }
 
 /**
- * 🔑 АДМІНІСТРАТИВНИЙ КЛІЄНТ (ДЛЯ ОБХОДУ RLS У ФОНОВИХ ТАСКАХ)
- * Використовує суворий Service Role Key. Ніколи не падає через політики безпеки рядків!
+ * 🔑 АДМІНІСТРАТИВНИЙ КЛІЄНТ (обходить RLS) — лише на сервері.
+ * Чистий клієнт зі службовим ключем, БЕЗ cookie людини: якщо дати йому cookie,
+ * Supabase ходить у базу від імені людини, і RLS тихо не дає змінити рядки.
+ * Хто людина — завжди беремо окремо, з createServerConnection().
  */
 export async function createAdminServerConnection() {
-  const cookieStore = await cookies();
-
-  return createServerClient(
+  return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!, // 🔥 Потужний секретний ключ бекенду
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options),
-            );
-          } catch {
-            // Очікувано для Server Components
-          }
-        },
-      },
-    },
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
   );
 }

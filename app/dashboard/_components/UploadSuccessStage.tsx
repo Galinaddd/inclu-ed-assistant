@@ -6,6 +6,7 @@ import { CheckCircle2, BookOpen } from "lucide-react";
 interface UploadSuccessStageProps {
   secondsElapsed: number;
   isDuplicate?: boolean; // така книга вже була в бібліотеці
+  hasToc?: boolean; // зміст нової книги вдалося скласти
   onClose: () => void;
   onResetSuccessState?: () => void;
 }
@@ -13,6 +14,7 @@ interface UploadSuccessStageProps {
 export const UploadSuccessStage: React.FC<UploadSuccessStageProps> = ({
   secondsElapsed,
   isDuplicate = false,
+  hasToc = false,
   onClose,
   onResetSuccessState,
 }) => {
@@ -52,7 +54,11 @@ export const UploadSuccessStage: React.FC<UploadSuccessStageProps> = ({
         <div className="pt-2 border-t border-amber-200/60 flex items-start gap-2 text-xs font-medium text-emerald-active leading-normal">
           <BookOpen className="w-4 h-4 mt-0.5 shrink-0" />
           <span>
-            Скоро тут можна буде гортати сторінки й обирати їх для адаптації.
+            {isDuplicate
+              ? "Відкрийте його на полиці, щоб побачити зміст."
+              : hasToc
+                ? "Зміст книги готовий: відкрийте її на полиці й оберіть тему чи параграф."
+                : "Зміст цієї книги ще готується. Книга вже стоїть на полиці."}
           </span>
         </div>
       </div>

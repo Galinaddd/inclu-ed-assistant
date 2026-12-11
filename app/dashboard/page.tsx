@@ -56,6 +56,10 @@ export default async function DashboardPage({
   const subjectId =
     activeChild && source === "book" ? readParam(params.subject) : null;
   const bookId = subjectId ? readParam(params.book) : null;
+  // ?at=9-12 — пункт змісту, з якого повернулися з читалки («✓ Ви тут»)
+  const atParam = readParam(params.at);
+  const currentPages =
+    bookId && atParam && /^\d+-\d+$/.test(atParam) ? atParam : null;
 
   return (
     <DashboardNavigationProvider
@@ -87,6 +91,7 @@ export default async function DashboardPage({
                   source={source}
                   subjectId={subjectId}
                   bookId={bookId}
+                  currentPages={currentPages}
                   userRole={userRole}
                 />
               </Suspense>
