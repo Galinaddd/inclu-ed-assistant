@@ -8,7 +8,7 @@ import {
 // Запити про книги та їхній зміст. Викликаються лише з серверних компонентів.
 
 export const BOOK_COLUMNS =
-  "id, title, publisher, publishing_year, book_structure, cover_url, subject_id, parent_book_id";
+  "id, title, publisher, publishing_year, book_structure, cover_url, subject_id, parent_book_id, file_hash";
 
 // Книга-посилання (parent_book_id) бере зміст батьківської книги.
 // Старі записи не того формату вважаємо «змісту ще немає».

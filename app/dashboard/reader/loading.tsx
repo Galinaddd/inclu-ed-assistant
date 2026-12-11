@@ -22,7 +22,7 @@ export default function ReaderLoading() {
           <Skeleton className="h-3 w-16" />
         </div>
       </div>
-      <Skeleton className="h-16 w-full rounded-2xl" />
+      <Skeleton className="w-full aspect-[210/297] rounded-xl" />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Skeleton className="h-20 rounded-xl" />
         <Skeleton className="h-20 rounded-xl" />

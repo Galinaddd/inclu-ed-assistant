@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
+import { readerHref } from "@/app/utils/books/reader-params";
 import type { BookStructure } from "@/app/utils/books/structure/types";
 import TocItem from "./TocItem";
 import TocSection from "./TocSection";
@@ -29,21 +31,24 @@ export default function BookToc({
     return new Set(index === -1 ? [] : [index]);
   });
 
+  const makeHref = (pages: string) => readerHref(childId, bookId, pages);
+
+  // Змісту немає — книгу гортаємо по одній сторінці, з першої
   if (!structure) {
     return (
-      <div className="bg-amber-50 border-2 border-dashed border-amber-300 p-5 rounded-3xl text-xs font-medium text-amber-900 leading-normal">
-        Зміст цієї книги ще готується. Коли він буде готовий, тут можна буде
-        обрати тему чи параграф.
+      <div className="bg-white border-2 border-slate-300 p-5 rounded-3xl space-y-3">
+        <p className="text-xs font-medium text-slate-800 leading-normal">
+          Змісту в цій книзі поки немає. Її можна гортати по одній сторінці.
+        </p>
+        <Link
+          href={makeHref("1-1")}
+          className="min-h-11 px-4 inline-flex items-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold uppercase tracking-wider transition-colors focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+        >
+          Гортати книгу <span aria-hidden>→</span>
+        </Link>
       </div>
     );
   }
-
-  const makeHref = (pages: string) =>
-    `/dashboard/reader?${new URLSearchParams({
-      child: childId,
-      book: bookId,
-      pages,
-    })}`;
 
   const toggle = (index: number) =>
     setOpenIndexes((prev) => {

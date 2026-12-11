@@ -15,7 +15,7 @@ export default async function Footer() {
 
   return (
     <footer
-      className="zone-footer mt-10 border-t-2 border-chrome-line bg-chrome"
+      className="zone-footer border-t-2 border-chrome-line bg-chrome"
       role="contentinfo"
     >
       <div className="max-w-6xl mx-auto px-4 md:px-6 py-8">
