@@ -21,6 +21,7 @@ interface LibrarySectionProps {
   source: MaterialSource;
   subjectId: string | null;
   bookId: string | null;
+  currentPages: string | null; // пункт змісту, з якого повернулися з читалки
   userRole: DashboardUserRole;
 }
 
@@ -38,6 +39,7 @@ export default async function LibrarySection({
   source,
   subjectId,
   bookId,
+  currentPages,
   userRole,
 }: LibrarySectionProps) {
   if (source === "own") {
@@ -85,7 +87,12 @@ export default async function LibrarySection({
       )}
 
       {activeBook && (
-        <BookWorkspace key={activeBook.id} activeBook={activeBook} />
+        <BookWorkspace
+          key={activeBook.id}
+          childId={child.id}
+          activeBook={activeBook}
+          currentPages={currentPages}
+        />
       )}
     </div>
   );

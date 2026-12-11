@@ -1,11 +1,12 @@
 "use server";
-// Завантаження підручника: видача тимчасового посилання для прямого запису PDF у R2.
+// Завантаження підручника: тимчасові посилання для прямого запису PDF і обкладинки в R2.
 // Перевірки книги — у маршруті upload/route.ts.
 
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { r2Client, R2_BUCKET_NAME } from "@/app/utils/r2/r2";
-import { getBookSourcePdfKey } from "@/app/utils/r2/naming";
+import { getBookCoverKey, getBookSourcePdfKey } from "@/app/utils/r2/naming";
+import { createServerConnection } from "@/app/utils/supabase/server";
 
 export async function generatePresignedR2UrlAction(
   originalName: string,
@@ -34,8 +35,32 @@ export async function generatePresignedR2UrlAction(
     const uploadUrl = await getSignedUrl(r2Client, command, { expiresIn: 900 });
 
     return { success: true, uploadUrl, fileKey };
-  } catch (error: any) {
-    console.error("❌ [R2 PRESIGNED GENERATION ERROR]:", error.message);
+  } catch (error) {
+    console.error("❌ [R2 PRESIGNED GENERATION ERROR]:", (error as Error).message);
     return { success: false, error: "Не вдалося згенерувати токен доступу." };
+  }
+}
+
+// Посилання для запису обкладинки (books/covers/{hash}.jpg) — лише для тих, хто увійшов
+export async function generateCoverUploadUrlAction(
+  fileHash: string,
+): Promise<{ success: boolean; uploadUrl?: string }> {
+  const supabase = await createServerConnection();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || !/^[a-f0-9]{64}$/.test(fileHash)) return { success: false };
+
+  try {
+    const command = new PutObjectCommand({
+      Bucket: R2_BUCKET_NAME,
+      Key: getBookCoverKey(fileHash),
+      ContentType: "image/jpeg",
+    });
+    const uploadUrl = await getSignedUrl(r2Client, command, { expiresIn: 900 });
+    return { success: true, uploadUrl };
+  } catch (error) {
+    console.error("Не вдалося підготувати запис обкладинки:", (error as Error).message);
+    return { success: false };
   }
 }

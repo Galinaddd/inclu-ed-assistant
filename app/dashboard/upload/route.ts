@@ -12,6 +12,7 @@ import {
   parsePdfTitlePage,
   checkFileHashOnly,
 } from "@/app/utils/supabase/upload-helpers";
+import { getBookCoverKey } from "@/app/utils/r2/naming";
 
 export const dynamic = "force-dynamic";
 
@@ -37,18 +38,23 @@ export async function POST(request: NextRequest) {
         .replace(/\.[^/.]+$/, "")
         .replace(/[_-]/g, " ");
 
-      const { error: insertError } = await supabaseAdmin.from("books").insert({
-        file_hash: fileHash,
-        title: cleanBookTitle,
-        subject_id: subjectId,
-        school_class: schoolClass,
-        program_id: programId,
-        publishing_year: 2026,
-        publisher: "Видавництво НУШ",
-        cover_url: "/images/default-book-cover.png",
-        parent_book_id: null,
-        book_structure: null, // зміст ще не побудовано (Крок 3, етап 3)
-      });
+      const { data: inserted, error: insertError } = await supabaseAdmin
+        .from("books")
+        .insert({
+          file_hash: fileHash,
+          title: cleanBookTitle,
+          subject_id: subjectId,
+          school_class: schoolClass,
+          program_id: programId,
+          publishing_year: 2026,
+          publisher: "Видавництво НУШ",
+          // Ключ обкладинки в R2 (не адреса): посилання видає сервер при показі
+          cover_url: formData.get("hasCover") ? getBookCoverKey(fileHash) : null,
+          parent_book_id: null,
+          book_structure: null, // зміст будує браузер одразу після реєстрації
+        })
+        .select("id")
+        .single();
 
       if (insertError) {
         throw new Error(
@@ -56,7 +62,11 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      return NextResponse.json({ success: true, status: "REGISTERED" });
+      return NextResponse.json({
+        success: true,
+        status: "REGISTERED",
+        bookId: inserted.id,
+      });
     }
 
     // ====================================================

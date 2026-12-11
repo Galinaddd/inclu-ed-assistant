@@ -49,13 +49,12 @@
 
 @theme inline {
   /* Головна палітра: шрифт та базові текстові контейнери */
-  /* Шрифти підключаються в app/layout.tsx. Раніше тут було
-     --font-sans: var(--font-sans) — змінна посилалася сама на себе,
-     і браузер показував випадковий системний шрифт. */
-  --font-sans: var(--font-nunito), system-ui, sans-serif;
-  --font-heading: var(--font-nunito), system-ui, sans-serif;
+  /* Шрифти підключаються в app/layout.tsx (пакети Fontsource). Назви
+     — ті, що в їхніх @font-face. Не посилатися змінною саму на себе! */
+  --font-sans: "Nunito Variable", system-ui, sans-serif;
+  --font-heading: "Nunito Variable", system-ui, sans-serif;
   /* Дитячий контент (результат адаптації): клас font-child */
-  --font-child: var(--font-andika), var(--font-nunito), sans-serif;
+  --font-child: "Andika", "Nunito Variable", sans-serif;
 
   /* BDA: великі текстові площини — не чисто білі (менше відблиску),
      а м'який кремовий; контраст з темним текстом лишається ≥ 15:1 */

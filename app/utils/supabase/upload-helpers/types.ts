@@ -1,16 +1,5 @@
 // 📂 Шлях до файлу: app/utils/supabase/upload-helpers/types.ts
-
-export interface ParagraphStructure {
-  number: string;
-  title: string;
-  markdown_content?: string; // Робимо опціональним, бо в базі контенту не буде (тільки в генераторі)
-  r2_path?: string; // А це поле з'явиться після заливки в R2
-}
-
-export interface ChapterStructure {
-  chapter: string;
-  paragraphs: ParagraphStructure[];
-}
+import type { BookStructure } from "@/app/utils/books/structure/types";
 
 export interface BookData {
   id: string;
@@ -23,7 +12,7 @@ export interface BookData {
   file_hash: string | null;
   parent_book_id?: string | null;
   cover_url?: string | null;
-  book_structure?: ChapterStructure[] | null; // ✨ Наш JSON-акордеон тепер офіційно тут
+  book_structure?: BookStructure | null; // зміст книги (формат — CLAUDE.md, Крок 3)
 }
 
 export interface ExtractedTitleMetadata {

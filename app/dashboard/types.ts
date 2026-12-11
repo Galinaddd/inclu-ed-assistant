@@ -1,4 +1,5 @@
 // Спільні типи дашборду (винесені з page.tsx без змін)
+import type { BookStructure } from "@/app/utils/books/structure/types";
 
 export type DashboardUserRole = "teacher" | "family";
 
@@ -36,15 +37,12 @@ export interface BookData {
   title: string;
   publisher: string | null;
   publishing_year: number | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  book_structure?: any;
-}
-
-export interface ParagraphData {
-  id: string;
-  chapter_title: string;
-  paragraph_number: string;
-  raw_text: string;
+  subject_id?: string | null;
+  parent_book_id?: string | null;
+  cover_url?: string | null; // ключ обкладинки в R2 (books/covers/…)
+  cover_src?: string | null; // тимчасове посилання для <img>; null — обкладинки немає
+  // Зміст (у книги-посилання — зміст батьківської); null — ще не побудовано
+  book_structure: BookStructure | null;
 }
 
 export interface AdaptationFormData {

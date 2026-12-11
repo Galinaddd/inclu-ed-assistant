@@ -6,9 +6,10 @@ const PUBLIC_PAGES = ["/privacy", "/news"];
 
 export async function proxy(request: NextRequest) {
   const supabase = await createServerConnection();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims перевіряє підпис входу на місці (асиметричні ключі Supabase),
+  // без запиту на сервер при кожному кліку; зі старими ключами — як getUser
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub ?? null;
 
   const currentPath = request.nextUrl.pathname;
   const url = request.nextUrl.clone();
@@ -20,7 +21,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // 2. ГОСТІ (Користувач НЕ увійшов)
-  if (!user) {
+  if (!userId) {
     if (currentPath !== "/") {
       url.pathname = "/";
       return NextResponse.redirect(url);
@@ -32,7 +33,7 @@ export async function proxy(request: NextRequest) {
   const { data: profile } = await supabase
     .from("profiles")
     .select("role")
-    .eq("id", user.id)
+    .eq("id", userId)
     .maybeSingle();
 
   // Строго звіряємо значення з твоїм SQL CHECK CONSTRAINT ('teacher' або 'parent')

@@ -4,6 +4,7 @@
 //
 // books/    — спільна бібліотека, зберігається ЗАВЖДИ:
 //   books/source-pdf/{hash}.pdf                                   — ціла книга
+//   books/covers/{hash}.jpg                                       — обкладинка для полиці
 //   books/content/{hash}/pages/p047-050.pdf                       — шматок (пункт змісту)
 //   books/content/{hash}/adapted/p047-050_level_3_{діагноз}_teacher.txt — кеш адаптації
 // personal/ — приватне:
@@ -41,6 +42,11 @@ function pageRangeLabel(range: PdfPageRange): string {
 
 export function getBookSourcePdfKey(fileHash: string): string {
   return `books/source-pdf/${fileHash}.pdf`;
+}
+
+// Обкладинка для полиці: перша сторінка PDF, маленька картинка
+export function getBookCoverKey(fileHash: string): string {
+  return `books/covers/${fileHash}.jpg`;
 }
 
 export function getPagesPdfKey(fileHash: string, range: PdfPageRange): string {
